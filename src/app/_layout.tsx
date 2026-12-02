@@ -1,4 +1,4 @@
-import '../../global.css';
+import "../../global.css";
 
 import {
   Poppins_400Regular,
@@ -6,12 +6,12 @@ import {
   Poppins_600SemiBold,
   Poppins_700Bold,
   useFonts,
-} from '@expo-google-fonts/poppins';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+} from "@expo-google-fonts/poppins";
+import { Stack } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { useEffect } from "react";
 
-import { colors } from '@/constants/theme';
+import { colors } from "@/constants/theme";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -33,7 +33,10 @@ export default function RootLayout() {
 
   return (
     <Stack
-      screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
     />
   );
 }

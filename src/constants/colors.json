@@ -1,6 +1,15 @@
 {
-  "primary": { "DEFAULT": "#85001F", "light": "#B8293D", "dark": "#6B0019" },
-  "secondary": { "DEFAULT": "#D89020", "light": "#e3ac57", "dark": "#b2731a" },
+  "primary": {
+    "DEFAULT": "#85001F",
+    "light": "#B8293D",
+    "dark": "#6B0019",
+    "tint": "#fbeeef"
+  },
+  "secondary": {
+    "DEFAULT": "#D89020",
+    "light": "#e3ac57",
+    "dark": "#b2731a"
+  },
   "background": "#faf9f7",
   "surface": "#ffffff",
   "ink": {
@@ -9,7 +18,14 @@
     "muted": "#6b7280",
     "placeholder": "#9ca3af"
   },
-  "line": { "DEFAULT": "#e5e7eb", "strong": "#d1d5db" },
+  "line": {
+    "DEFAULT": "#e5e7eb",
+    "strong": "#d1d5db"
+  },
   "danger": "#dc2626",
-  "success": { "bg": "#f0fdf4", "icon": "#16a34a", "text": "#15803d" }
+  "success": {
+    "bg": "#f0fdf4",
+    "icon": "#16a34a",
+    "text": "#15803d"
+  }
 }

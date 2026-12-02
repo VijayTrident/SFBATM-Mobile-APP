@@ -1,17 +1,21 @@
-import ShieldCheck from 'lucide-react-native/icons/shield-check';
-import { useRef, useState, type ComponentRef } from 'react';
-import { Text, type TextInput, View } from 'react-native';
+import ShieldCheck from "lucide-react-native/icons/shield-check";
+import { useRef, useState, type ComponentRef } from "react";
+import { Text, View, type TextInput } from "react-native";
 
-import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import { PasswordField } from '@/components/ui/password-field';
-import { TextField } from '@/components/ui/text-field';
-import { TextLink } from '@/components/ui/text-link';
-import { colors } from '@/constants/theme';
-import { validateEmail, validateRequired } from '@/utils/validation';
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { PasswordField } from "@/components/ui/password-field";
+import { TextField } from "@/components/ui/text-field";
+import { TextLink } from "@/components/ui/text-link";
+import { colors } from "@/constants/theme";
+import { validateEmail, validateRequired } from "@/utils/validation";
 
 /** Matches the body the web app posts to /auth/login. */
-export type LoginValues = { email: string; password: string; rememberMe: boolean };
+export type LoginValues = {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+};
 
 type LoginFormProps = {
   onSubmit: (values: LoginValues) => void;
@@ -19,20 +23,26 @@ type LoginFormProps = {
   onCreateAccount: () => void;
 };
 
-export function LoginForm({ onSubmit, onForgotPassword, onCreateAccount }: LoginFormProps) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+export function LoginForm({
+  onSubmit,
+  onForgotPassword,
+  onCreateAccount,
+}: LoginFormProps) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   // Errors appear after the first attempt, then update as the user types.
   const emailError = submitted ? validateEmail(email) : undefined;
-  const passwordError = submitted ? validateRequired(password, 'Password') : undefined;
+  const passwordError = submitted
+    ? validateRequired(password, "Password")
+    : undefined;
 
   const handleSubmit = () => {
     setSubmitted(true);
-    if (validateEmail(email) || validateRequired(password, 'Password')) return;
+    if (validateEmail(email) || validateRequired(password, "Password")) return;
     onSubmit({ email: email.trim(), password, rememberMe });
   };
 
@@ -65,10 +75,16 @@ export function LoginForm({ onSubmit, onForgotPassword, onCreateAccount }: Login
         textContentType="password"
         returnKeyType="go"
         onSubmitEditing={handleSubmit}
-        labelAction={<TextLink label="Forgot Password?" onPress={onForgotPassword} />}
+        labelAction={
+          <TextLink label="Forgot Password?" onPress={onForgotPassword} />
+        }
       />
 
-      <Checkbox label="Remember me" checked={rememberMe} onChange={setRememberMe} />
+      <Checkbox
+        label="Remember me"
+        checked={rememberMe}
+        onChange={setRememberMe}
+      />
 
       <Button label="Login" onPress={handleSubmit} />
 
@@ -80,7 +96,9 @@ export function LoginForm({ onSubmit, onForgotPassword, onCreateAccount }: Login
       </View>
 
       <View className="flex-row flex-wrap items-center justify-center gap-1">
-        <Text className="font-poppins text-sm text-ink-muted">New to SFBATM?</Text>
+        <Text className="font-poppins text-sm text-ink-muted">
+          New to SFBATM?
+        </Text>
         <TextLink label="Create an account" onPress={onCreateAccount} />
       </View>
     </View>
