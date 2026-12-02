@@ -29,10 +29,8 @@ type SelectFieldProps<T extends SelectOption> = {
 
 const FONT = "Poppins_400Regular";
 const TEXT = { fontFamily: FONT, fontSize: 15 } as const;
-// Every row is the same height, so the list can jump straight to the selected one.
 const ROW_HEIGHT = 48;
 
-/** A dropdown that looks like TextField: same label, box, border states and error. */
 export function SelectField<T extends SelectOption>({
   label,
   options,
@@ -50,7 +48,13 @@ export function SelectField<T extends SelectOption>({
   listWidth,
 }: SelectFieldProps<T>) {
   const [open, setOpen] = useState(false);
+  const maxHeight = mode === "modal" ? 460 : 300;
   const selectedIndex = options.findIndex((option) => option.value === value);
+
+  const visibleRows = Math.ceil((maxHeight - (search ? 56 : 0)) / ROW_HEIGHT);
+  const lastStart = options.length - visibleRows;
+  const startIndex = Math.min(selectedIndex - 2, lastStart);
+  const initialScrollIndex = startIndex > 0 ? startIndex : undefined;
   const borderColor = error
     ? colors.danger
     : open
@@ -80,7 +84,7 @@ export function SelectField<T extends SelectOption>({
         searchPlaceholder={searchPlaceholder}
         searchPlaceholderTextColor={colors.ink.placeholder}
         disable={disabled}
-        maxHeight={mode === "modal" ? 460 : 300}
+        maxHeight={maxHeight}
         accessibilityLabel={label}
         fontFamily={FONT}
         activeColor={colors.primary.tint}
@@ -93,7 +97,7 @@ export function SelectField<T extends SelectOption>({
             offset: ROW_HEIGHT * index,
             index,
           }),
-          initialScrollIndex: selectedIndex > 2 ? selectedIndex - 2 : undefined,
+          initialScrollIndex,
           initialNumToRender: 12,
           keyboardShouldPersistTaps: "handled",
         }}
