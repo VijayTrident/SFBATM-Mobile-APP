@@ -14,7 +14,8 @@ import { Provider } from "react-redux";
 
 import { colors } from "@/constants/theme";
 import { store } from "@/store";
-import { setSession } from "@/store/auth-slice";
+import { selectRole, setSession } from "@/store/auth-slice";
+import { useAppSelector } from "@/store/hooks";
 import { loadSession } from "@/utils/session-storage";
 
 SplashScreen.preventAutoHideAsync();
@@ -47,12 +48,35 @@ export default function RootLayout() {
 
   return (
     <Provider store={store}>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.background },
-        }}
-      />
+      <RootNavigator />
     </Provider>
+  );
+}
+
+function RootNavigator() {
+  const role = useAppSelector(selectRole);
+  console.log("role", role);
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+      }}
+    >
+      <Stack.Screen name="index" />
+
+      <Stack.Protected guard={role === null}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={role === "USER"}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={role === "SUPER_ADMIN"}>
+        <Stack.Screen name="(admin)" />
+      </Stack.Protected>
+    </Stack>
   );
 }

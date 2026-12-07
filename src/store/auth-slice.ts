@@ -25,10 +25,15 @@ const authSlice = createSlice({
     selectCurrentUser: (state) => state.user,
     selectAccessToken: (state) => state.accessToken,
     selectIsAuthenticated: (state) => state.accessToken !== null,
+    selectRole: (state) => state.user?.role ?? null,
   },
 });
 
 export const { setSession, clearSession } = authSlice.actions;
-export const { selectCurrentUser, selectAccessToken, selectIsAuthenticated } =
-  authSlice.selectors;
+export const {
+  selectCurrentUser,
+  selectAccessToken,
+  selectIsAuthenticated,
+  selectRole,
+} = authSlice.selectors;
 export default authSlice.reducer;

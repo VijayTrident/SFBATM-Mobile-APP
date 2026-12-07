@@ -45,8 +45,7 @@ export function RegisterForm() {
   const [submitted, setSubmitted] = useState(false);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const [register, { isLoading, error: registerError }] =
-    useRegisterMutation();
+  const [register, { isLoading, error: registerError }] = useRegisterMutation();
   const serverError = registerError
     ? getApiErrorMessage(registerError)
     : undefined;
@@ -123,10 +122,8 @@ export function RegisterForm() {
 
     try {
       const result = await register(payload).unwrap();
-      // TODO: route to an OTP screen (POST /auth/verify-otp) once it exists; until then
-      // the user is sent to login, which re-sends the code and asks them to verify.
       const goToLogin = () => router.replace("/login");
-      // react-native-web ignores Alert buttons, so the callback would never run there.
+
       if (Platform.OS === "web") {
         window.alert(result.message);
         goToLogin();

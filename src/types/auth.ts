@@ -5,6 +5,9 @@ export type ProfileCreatedFor =
 
 export type Gender = "MALE" | "FEMALE" | "OTHER";
 
+/** Members browse and match; super admins only manage the community (users, sponsors). */
+export type Role = "USER" | "SUPER_ADMIN";
+
 export type User = {
   id: string;
   memberCode: string;
@@ -13,7 +16,7 @@ export type User = {
   email: string;
   countryCode: string;
   phone: string;
-  role: "USER" | "ADMIN" | string;
+  role: Role;
   status: string;
   gender: Gender | null;
   profileCreatedFor: ProfileCreatedFor;

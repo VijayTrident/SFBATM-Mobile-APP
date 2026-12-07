@@ -52,13 +52,12 @@ export function LoginForm({
       const session = await login({ email: email.trim(), password }).unwrap();
       dispatch(setSession(session));
       if (rememberMe) await saveSession(session);
-      router.replace("/home");
+      router.replace("/");
     } catch {
       // Shown through `serverError`.
     }
   };
 
-  // Editing a field clears the previous server error.
   const handleChange = (setter: (value: string) => void) => (value: string) => {
     if (error) reset();
     setter(value);
