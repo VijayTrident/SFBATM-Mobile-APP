@@ -1,8 +1,10 @@
+import { useRouter } from "expo-router";
 import { useRef, useState, type ComponentRef } from "react";
-import { Text, View, type TextInput } from "react-native";
+import { Alert, Platform, Text, View, type TextInput } from "react-native";
 
 import { TermsCheckbox } from "@/components/auth/terms-checkbox";
 import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-error";
 import { PasswordField } from "@/components/ui/password-field";
 import { SelectField } from "@/components/ui/select-field";
 import { TextField } from "@/components/ui/text-field";
@@ -10,21 +12,17 @@ import { TextLink } from "@/components/ui/text-link";
 import {
   COUNTRY_CODE_OPTIONS,
   DEFAULT_COUNTRY,
+  dialCodeFor,
 } from "@/constants/country-codes";
 import { GENDERS, PROFILE_FOR } from "@/constants/profile-options";
+import { useRegisterMutation } from "@/services/auth-api";
+import type { Gender, ProfileCreatedFor, RegisterRequest } from "@/types/auth";
+import { getApiErrorMessage } from "@/utils/api-error";
 import {
   validateEmail,
   validateErrors,
-  validateRequired,
+  validatePassword,
 } from "@/utils/validation";
-import { useRouter } from "expo-router";
-
-/** Matches the body the web app posts to /auth/login. */
-export type LoginValues = {
-  email: string;
-  password: string;
-  rememberMe: boolean;
-};
 
 export function RegisterForm() {
   const router = useRouter();
@@ -46,6 +44,12 @@ export function RegisterForm() {
 
   const [submitted, setSubmitted] = useState(false);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
+
+  const [register, { isLoading, error: registerError }] =
+    useRegisterMutation();
+  const serverError = registerError
+    ? getApiErrorMessage(registerError)
+    : undefined;
 
   const onSignIn = () => {
     router.push("/login");
@@ -69,7 +73,7 @@ export function RegisterForm() {
   const lastNameError = validateErrors(submitted, lastName, "Last Name");
   const phoneError = validateErrors(submitted, phone, "Phone Number");
   const emailError = submitted ? validateEmail(email) : undefined;
-  const passwordError = validateErrors(submitted, password, "Password");
+  const passwordError = submitted ? validatePassword(password) : undefined;
   const confirmPasswordError = validateErrors(
     submitted,
     confirmPassword,
@@ -79,28 +83,61 @@ export function RegisterForm() {
     submitted && password !== confirmPassword
       ? "Passwords do not match"
       : undefined;
-  const passwordErrors =
-    passwordError || confirmPasswordError || passwordsMatchError;
+  const confirmError = confirmPasswordError || passwordsMatchError;
 
   const termsError =
     submitted && !agreeToTerms
       ? "Please accept the Terms and Privacy Policy to continue"
       : undefined;
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     setSubmitted(true);
+    if (isLoading) return;
 
-    if (
+    // The error values above lag one render behind `submitted`, so check the inputs directly.
+    const invalid =
+      !profileFor ||
+      (needsGender && !gender) ||
+      !firstName.trim() ||
+      !lastName.trim() ||
       validateEmail(email) ||
-      validateRequired(password, "Password") ||
-      !agreeToTerms ||
-      !firstNameError ||
-      !lastNameError ||
-      !phoneError ||
-      !passwordErrors
-    )
-      return;
-    // onSubmit({ email: email.trim(), password, rememberMe });
+      !phone ||
+      validatePassword(password) ||
+      password !== confirmPassword ||
+      !agreeToTerms;
+    if (invalid) return;
+
+    const payload: RegisterRequest = {
+      profileCreatedFor: profileFor as ProfileCreatedFor,
+      // The backend accepts a valid enum or no field at all, never an empty string.
+      ...(needsGender ? { gender: gender as Gender } : {}),
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
+      countryCode: dialCodeFor(countryIso),
+      phone,
+      password,
+      confirmPassword,
+      acceptedTerms: true,
+    };
+
+    try {
+      const result = await register(payload).unwrap();
+      // TODO: route to an OTP screen (POST /auth/verify-otp) once it exists; until then
+      // the user is sent to login, which re-sends the code and asks them to verify.
+      const goToLogin = () => router.replace("/login");
+      // react-native-web ignores Alert buttons, so the callback would never run there.
+      if (Platform.OS === "web") {
+        window.alert(result.message);
+        goToLogin();
+      } else {
+        Alert.alert("Account created", result.message, [
+          { text: "OK", onPress: goToLogin },
+        ]);
+      }
+    } catch {
+      // Shown through `serverError`.
+    }
   };
 
   const handleProfileForChange = (value: string) => {
@@ -237,7 +274,7 @@ export function RegisterForm() {
         placeholder="Re-enter your password"
         value={confirmPassword}
         onChangeText={setConfirmPassword}
-        error={confirmPasswordError || passwordErrors}
+        error={confirmError}
         autoComplete="current-password"
         textContentType="password"
         returnKeyType="go"
@@ -253,7 +290,9 @@ export function RegisterForm() {
         error={termsError}
       />
 
-      <Button label="Register" onPress={handleSubmit} />
+      <FormError message={serverError} />
+
+      <Button label="Register" onPress={handleSubmit} loading={isLoading} />
 
       <View className="flex-row flex-wrap items-center justify-center gap-1">
         <Text className="font-poppins text-sm text-ink-muted">

@@ -24,3 +24,11 @@ export function validateErrors(
 export function allowNumbersOnly(value: string): string {
   return value.replace(/[^0-9]/g, "");
 }
+
+/** Same rules as the backend's register schema. */
+export function validatePassword(value: string): string | undefined {
+  if (!value) return "Password is required";
+  if (value.length < 8) return "Password must be at least 8 characters";
+  if (!/[A-Za-z]/.test(value)) return "Password must contain a letter";
+  if (!/[0-9]/.test(value)) return "Password must contain a number";
+}
