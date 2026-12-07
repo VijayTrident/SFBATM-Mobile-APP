@@ -26,11 +26,7 @@ export type LoginValues = {
   rememberMe: boolean;
 };
 
-type RegisterFormProps = {
-  onSubmit: (values?: LoginValues) => void;
-};
-
-export function RegisterForm({ onSubmit }: RegisterFormProps) {
+export function RegisterForm() {
   const router = useRouter();
 
   const [profileFor, setProfileFor] = useState("MYSELF");

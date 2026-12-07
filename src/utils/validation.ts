@@ -20,3 +20,7 @@ export function validateErrors(
 ): string | undefined {
   return submitted ? validateRequired(value, label) : undefined;
 }
+
+export function allowNumbersOnly(value: string): string {
+  return value.replace(/[^0-9]/g, "");
+}

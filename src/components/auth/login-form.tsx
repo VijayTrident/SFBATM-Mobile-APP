@@ -18,13 +18,11 @@ export type LoginValues = {
 };
 
 type LoginFormProps = {
-  onSubmit: (values: LoginValues) => void;
   onForgotPassword: () => void;
   onCreateAccount: () => void;
 };
 
 export function LoginForm({
-  onSubmit,
   onForgotPassword,
   onCreateAccount,
 }: LoginFormProps) {
@@ -43,7 +41,8 @@ export function LoginForm({
   const handleSubmit = () => {
     setSubmitted(true);
     if (validateEmail(email) || validateRequired(password, "Password")) return;
-    onSubmit({ email: email.trim(), password, rememberMe });
+    const payload: LoginValues = { email: email.trim(), password, rememberMe };
+    console.log("payload", payload);
   };
 
   return (

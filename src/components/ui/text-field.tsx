@@ -12,6 +12,7 @@ type TextFieldProps = Omit<TextInputProps, "onFocus" | "onBlur"> & {
   trailing?: ReactNode;
   ref?: Ref<ComponentRef<typeof TextInput>>;
   containerClassName?: string;
+  disabled?: boolean;
 };
 
 export function TextField({
@@ -21,6 +22,7 @@ export function TextField({
   trailing,
   ref,
   containerClassName,
+  disabled = false,
   ...inputProps
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
@@ -51,8 +53,8 @@ export function TextField({
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           className="flex-1 px-4 font-poppins text-ink web:outline-none"
-          // No lineHeight: it clips and misaligns single-line input text on Android.
-          style={[styles.input, inputProps.style]}
+          style={[styles.input, inputProps.style, disabled && styles.disabled]}
+          aria-disabled={disabled}
         />
         {trailing}
       </View>
@@ -75,5 +77,9 @@ const styles = {
     fontSize: 15,
     textAlignVertical: "center" as const,
     includeFontPadding: false,
+  },
+  disabled: {
+    opacity: 0.6,
+    textColor: colors.ink.muted,
   },
 };
