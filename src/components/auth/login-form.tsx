@@ -26,8 +26,8 @@ export function LoginForm({
   onForgotPassword,
   onCreateAccount,
 }: LoginFormProps) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] = useState("vijay.babu@tridentsqa.com");
+  const [password, setPassword] = useState("Testing@123");
   const [rememberMe, setRememberMe] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);

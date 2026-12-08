@@ -74,9 +74,12 @@ export type ResetPasswordRequest = {
   password: string;
 };
 
-/** Reply from forgot-password, verify-reset-code and reset-password. */
 export type MessageResponse = {
   message: string;
-  /** forgot-password only, and only when the backend runs in development mode. */
   devCode?: string | null;
+};
+
+export type MyContact = {
+  email: string;
+  phone: string;
 };
