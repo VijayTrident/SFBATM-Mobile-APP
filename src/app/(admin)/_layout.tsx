@@ -49,6 +49,17 @@ export default function AdminTabLayout() {
           md="campaign"
         />
       </NativeTabs.Trigger>
+
+      <NativeTabs.Trigger name="account">
+        <NativeTabs.Trigger.Label>Account</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon
+          sf={{
+            default: "person.crop.circle",
+            selected: "person.crop.circle.fill",
+          }}
+          md="account_circle"
+        />
+      </NativeTabs.Trigger>
     </NativeTabs>
   );
 }
