@@ -27,5 +27,13 @@
     "bg": "#f0fdf4",
     "icon": "#16a34a",
     "text": "#15803d"
+  },
+  "info": {
+    "DEFAULT": "#3b82f6",
+    "bg": "#eff6ff"
+  },
+  "warning": {
+    "DEFAULT": "#f59e0b",
+    "bg": "#fffbeb"
   }
 }
