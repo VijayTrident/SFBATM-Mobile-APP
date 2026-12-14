@@ -24,6 +24,7 @@ import { useAppSelector } from "@/store/hooks";
 import type { InterestStatus } from "@/types/dashboard";
 import { getApiErrorMessage } from "@/utils/api-error";
 import { NoRecords } from "../ui/no-records";
+import PageTitle from "../ui/page-title";
 
 interface StatCardProps {
   key: string;
@@ -126,6 +127,8 @@ export function Home() {
         />
       }
     >
+      <PageTitle title="Dashboard" />
+
       <LinearGradient
         colors={tintGradient}
         start={{ x: 0, y: 0 }}

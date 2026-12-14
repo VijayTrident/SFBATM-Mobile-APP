@@ -1,151 +1,121 @@
-import { useRouter } from "expo-router";
-import CircleCheckBig from "lucide-react-native/icons/circle-check-big";
-import Eye from "lucide-react-native/icons/eye";
-import Heart from "lucide-react-native/icons/heart";
-import Users from "lucide-react-native/icons/users";
+import MapPin from "lucide-react-native/icons/map-pin";
+import User from "lucide-react-native/icons/user";
 import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
   RefreshControl,
   ScrollView,
-  StyleSheet,
   Text,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { BasicDetailsForm } from "@/components/profile/basic-details-form";
+import { LocationForm } from "@/components/profile/location-form";
+import { ProfileSection } from "@/components/profile/profile-section";
+import { Button } from "@/components/ui/button";
+import { FormError } from "@/components/ui/form-error";
 import { colors } from "@/constants/theme";
-import { useGetDashboardStatsQuery } from "@/services/dashboard-api";
-import { selectCurrentUser } from "@/store/auth-slice";
-import { useAppSelector } from "@/store/hooks";
-import type { InterestStatus } from "@/types/dashboard";
-
-interface StatCardProps {
-  key: string;
-  label: string;
-  value: string | number;
-  progress?: number;
-  hint?: string;
-  icon: any;
-  tone: "primary" | "info" | "warning" | "success";
-  onPress?: () => void;
-}
-
-/**
- * Badge style per interest status. Class names are written out in full because
- * Tailwind only generates classes it finds in the source (no `bg-${color}`).
- */
-const STATUS_BADGE: Record<
-  InterestStatus,
-  { label: string; container: string; text: string }
-> = {
-  PENDING: {
-    label: "Pending",
-    container: "bg-warning-bg",
-    text: "text-warning",
-  },
-  ACCEPTED: {
-    label: "Accepted",
-    container: "bg-success-bg",
-    text: "text-success-text",
-  },
-  DECLINED: { label: "Declined", container: "bg-line", text: "text-ink-muted" },
-};
+import {
+  useGetMyContactQuery,
+  useGetMyProfileQuery,
+} from "@/services/profile-api";
+import { getApiErrorMessage } from "@/utils/api-error";
+import PageTitle from "../ui/page-title";
 
 export function MyProfile() {
-  const user = useAppSelector(selectCurrentUser);
-  const initials =
-    `${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   const {
-    data: stats,
+    data: profile,
     error,
     isLoading,
     isFetching,
     refetch,
-  } = useGetDashboardStatsQuery();
+  } = useGetMyProfileQuery();
 
-  // Straight from GET /dashboard/stats.
-  const recentInterests = stats?.recentInterests ?? [];
-  const profileTips = stats?.tips ?? [];
+  const { data: contact, isLoading: contactLoading } = useGetMyContactQuery();
 
-  const cards: StatCardProps[] = [
-    {
-      key: "completeness",
-      label: "Profile Completeness",
-      value: `${stats?.completeness ?? 0}%`,
-      icon: CircleCheckBig,
-      progress: stats?.completeness ?? 0,
-      tone: "primary",
-    },
-    {
-      key: "views",
-      label: "Profile Views",
-      value: stats?.profileViews ?? 0,
-      hint: "This week",
-      icon: Eye,
-      tone: "info",
-    },
-    {
-      key: "interests",
-      label: "Interests Received",
-      value: stats?.interestsReceived ?? 0,
-      hint: "New",
-      icon: Heart,
-      tone: "warning",
-      onPress: () => router.push("/interests"),
-    },
-    {
-      key: "matches",
-      label: "Matches",
-      value: stats?.matches ?? 0,
-      hint: "Interests accepted",
-      icon: Users,
-      tone: "success",
-      onPress: () => router.push("/interests"),
-    },
-  ] as const;
-
-  return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="gap-4 px-4 pb-8"
-      contentContainerStyle={{ paddingTop: insets.top + 16 }}
-      refreshControl={
-        <RefreshControl
-          refreshing={isFetching && !!stats}
-          onRefresh={() => void refetch()}
-          tintColor={colors.primary.DEFAULT}
-          colors={[colors.primary.DEFAULT]}
-        />
-      }
-    >
-      <View>
-        <Text style={{ fontSize: 24 }}>My Profile</Text>
-        <Text style={{ marginTop: 0.5, fontSize: 13, color: "text.secondary" }}>
-          {stats?.completeness ?? 0}% complete
+  if (isLoading || contactLoading) {
+    return (
+      <View className="flex-1 items-center justify-center gap-3 bg-background">
+        <ActivityIndicator color={colors.primary.DEFAULT} />
+        <Text className="font-poppins text-sm text-ink-muted">
+          Loading your profile…
         </Text>
       </View>
-    </ScrollView>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <View
+        className="flex-1 justify-center gap-4 bg-background px-4"
+        style={{ paddingTop: insets.top }}
+      >
+        <FormError message={getApiErrorMessage(error)} />
+        <Button label="Try again" onPress={() => void refetch()} />
+      </View>
+    );
+  }
+
+  const completeness = Math.min(Math.max(profile.completeness ?? 0, 0), 100);
+
+  return (
+    <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerClassName="gap-5 px-4 pb-8"
+        contentContainerStyle={{ paddingTop: insets.top + 16 }}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={isFetching}
+            onRefresh={() => void refetch()}
+            tintColor={colors.primary.DEFAULT}
+            colors={[colors.primary.DEFAULT]}
+          />
+        }
+      >
+        <View className="gap-3 px-1">
+          <View>
+            <PageTitle title="My Profile" />
+
+            <Text className="mt-4 font-poppins text-[13px] text-ink-muted">
+              {profile.memberCode ? (
+                <Text className="font-poppins-bold text-primary">
+                  {profile.memberCode}
+                  {" · "}
+                </Text>
+              ) : null}
+              {completeness}% complete
+            </Text>
+          </View>
+
+          <View
+            accessibilityRole="progressbar"
+            accessibilityValue={{ min: 0, max: 100, now: completeness }}
+            className="h-2 overflow-hidden rounded-full"
+            style={{ backgroundColor: "rgba(133, 0, 31, 0.1)" }}
+          >
+            <View
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${completeness}%` }}
+            />
+          </View>
+        </View>
+
+        <ProfileSection title="Basic Details" icon={User}>
+          <BasicDetailsForm
+            key={profile.id}
+            profile={profile}
+            phone={contact?.phone ?? ""}
+          />
+        </ProfileSection>
+
+        <ProfileSection title="Location" icon={MapPin}>
+          <LocationForm key={profile.id} profile={profile} />
+        </ProfileSection>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    width: "100%",
-    height: 130,
-    borderRadius: 16,
-    borderWidth: 0.8,
-    borderColor: colors.line.strong,
-    overflow: "hidden",
-    boxShadow: "0 8px 24px rgba(17, 24, 39, 0.08)",
-  },
-  recentActivity: {
-    width: "100%",
-    height: 300,
-    borderRadius: 16,
-    borderWidth: 0.8,
-    borderColor: colors.line.strong,
-    overflow: "hidden",
-    boxShadow: "0 8px 24px rgba(17, 24, 39, 0.08)",
-  },
-});
