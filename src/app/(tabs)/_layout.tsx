@@ -18,7 +18,6 @@ export default function TabLayout() {
       indicatorColor={colors.primary.tint}
       badgeBackgroundColor={colors.primary.DEFAULT}
     >
-      {/* `name` is the route file in this folder, not a URL path. */}
       <NativeTabs.Trigger name="home">
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon

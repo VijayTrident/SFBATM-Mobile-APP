@@ -3,7 +3,6 @@ import { Redirect } from "expo-router";
 import { selectRole } from "@/store/auth-slice";
 import { useAppSelector } from "@/store/hooks";
 
-/** Sends each role to its own home screen. */
 export default function Index() {
   const role = useAppSelector(selectRole);
 

@@ -28,10 +28,8 @@ export default function RootLayout() {
     Poppins_700Bold,
   });
   const [sessionLoaded, setSessionLoaded] = useState(false);
-  // A font failure falls back to system fonts rather than blocking the app.
   const ready = (fontsLoaded || fontError !== null) && sessionLoaded;
 
-  // Restore a "Remember me" session before the first screen decides where to go.
   useEffect(() => {
     loadSession()
       .then((session) => {
