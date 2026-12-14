@@ -149,7 +149,8 @@ export function BasicDetailsForm({
   return (
     <View className="gap-4">
       <TextField
-        label="First Name *"
+        label="First Name"
+        isRequired
         placeholder="First Name"
         value={firstName}
         onChangeText={setFirstName}
@@ -160,7 +161,8 @@ export function BasicDetailsForm({
       />
 
       <TextField
-        label="Last Name *"
+        label="Last Name"
+        isRequired
         placeholder="Last Name"
         value={lastName}
         onChangeText={setLastName}
@@ -187,7 +189,8 @@ export function BasicDetailsForm({
           containerClassName="w-32"
         />
         <TextField
-          label="Phone Number *"
+          label="Phone Number"
+          isRequired
           placeholder="Phone Number"
           value={phone}
           onChangeText={(value) => setPhone(allowNumbersOnly(value))}
@@ -200,7 +203,8 @@ export function BasicDetailsForm({
       </View>
 
       <DateField
-        label="Date of Birth *"
+        label="Date of Birth"
+        isRequired
         value={dob}
         onChange={setDob}
         error={errorFor("dob")}
@@ -209,7 +213,8 @@ export function BasicDetailsForm({
       />
 
       <SelectField
-        label="Height *"
+        label="Height"
+        isRequired
         placeholder="Select height"
         options={HEIGHT_OPTIONS}
         value={heightKey}
@@ -220,7 +225,8 @@ export function BasicDetailsForm({
       />
 
       <SelectField
-        label="Weight *"
+        label="Weight"
+        isRequired
         placeholder="Select weight"
         options={WEIGHT_OPTIONS}
         value={weightKey}
@@ -240,7 +246,8 @@ export function BasicDetailsForm({
       />
 
       <SelectField
-        label="Marital Status *"
+        label="Marital Status"
+        isRequired
         options={MARITAL_STATUSES}
         value={maritalStatus}
         onChange={setMaritalStatus}

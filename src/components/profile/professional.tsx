@@ -97,7 +97,8 @@ export function Professional({ profile }: ProfessionalProps) {
     <View className="gap-4">
       {/* Professional Details */}
       <SelectField
-        label="Education *"
+        label="Education"
+        isRequired
         placeholder="Select education"
         options={EDUCATION_OPTIONS}
         value={education}
@@ -109,7 +110,8 @@ export function Professional({ profile }: ProfessionalProps) {
 
       {education === "Other" ? (
         <TextField
-          label="Other Education *"
+          label="Other Education"
+          isRequired
           placeholder="Please specify your education"
           value={educationOther ?? ""}
           onChangeText={setEducationOther}
@@ -117,7 +119,8 @@ export function Professional({ profile }: ProfessionalProps) {
       ) : null}
 
       <TextField
-        label="Occupation *"
+        label="Occupation"
+        isRequired
         placeholder="Occupation"
         value={occupation}
         onChangeText={setOccupation}

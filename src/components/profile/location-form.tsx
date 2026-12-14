@@ -117,7 +117,8 @@ export function LocationForm({ profile }: LocationFormProps) {
   return (
     <View className="gap-4">
       <SelectField
-        label="Your Resident Country *"
+        label="Your Resident Country"
+        isRequired
         placeholder="Select country"
         options={countryOptions}
         value={country}
@@ -138,7 +139,8 @@ export function LocationForm({ profile }: LocationFormProps) {
         />
       ) : (
         <SelectField
-          label="Your Resident State *"
+          label="Your Resident State"
+          isRequired
           placeholder="Select state"
           options={stateOptions}
           value={state}
@@ -150,7 +152,8 @@ export function LocationForm({ profile }: LocationFormProps) {
       )}
 
       <TextField
-        label="Your City *"
+        label="Your City"
+        isRequired
         placeholder="City"
         value={city}
         onChangeText={setCity}
@@ -161,7 +164,8 @@ export function LocationForm({ profile }: LocationFormProps) {
       />
 
       <SelectField
-        label="Your Citizenship *"
+        label="Your Citizenship"
+        isRequired
         placeholder="Select citizenship"
         options={CITIZENSHIP_STATUSES}
         value={citizenshipStatus}

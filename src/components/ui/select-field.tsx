@@ -25,6 +25,7 @@ type SelectFieldProps<T extends SelectOption> = {
   mode?: "default" | "modal";
   /** Width of the open list, when it should be wider than the field (e.g. the whole row). */
   listWidth?: number;
+  isRequired?: boolean;
 };
 
 const FONT = "Poppins_400Regular";
@@ -46,6 +47,7 @@ export function SelectField<T extends SelectOption>({
   searchField,
   mode = "default",
   listWidth,
+  isRequired = false,
 }: SelectFieldProps<T>) {
   const [open, setOpen] = useState(false);
   const maxHeight = mode === "modal" ? 460 : 300;
@@ -65,7 +67,7 @@ export function SelectField<T extends SelectOption>({
     <View className={containerClassName}>
       <View className="mb-1.5 min-h-6 flex-row items-center">
         <Text className="font-poppins-medium text-sm text-ink-label">
-          {label}
+          {label} {isRequired && <Text className="text-danger">*</Text>}
         </Text>
       </View>
 

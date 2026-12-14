@@ -16,6 +16,7 @@ type DateFieldProps = {
   minimumDate?: Date;
   maximumDate?: Date;
   containerClassName?: string;
+  isRequired?: boolean;
 };
 
 const MONTHS = [
@@ -53,7 +54,6 @@ const formatDate = (value: string) => {
     : "";
 };
 
-/** A field that opens the system date picker. */
 export function DateField({
   label,
   value,
@@ -63,6 +63,7 @@ export function DateField({
   minimumDate,
   maximumDate,
   containerClassName,
+  isRequired = false,
 }: DateFieldProps) {
   const [open, setOpen] = useState(false);
   const initial = fromIsoDate(value) ?? maximumDate ?? new Date();
@@ -96,7 +97,7 @@ export function DateField({
     <View className={containerClassName}>
       <View className="mb-1.5 min-h-6 flex-row items-center">
         <Text className="font-poppins-medium text-sm text-ink-label">
-          {label}
+          {label} {isRequired && <Text className="text-danger">*</Text>}
         </Text>
       </View>
 

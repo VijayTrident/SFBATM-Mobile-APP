@@ -27,10 +27,15 @@ type FamilyFormProps = {
 type FieldName = keyof UpdateFamilyRequest;
 
 /** Same rule as the backend's phoneSchema: parents' numbers have no country code, so exactly 10 digits. */
-const validateParentPhone = (submitted: boolean, value: string, label: string) => {
+const validateParentPhone = (
+  submitted: boolean,
+  value: string,
+  label: string,
+) => {
   if (!submitted) return undefined;
   if (!value) return `${label} is required`;
-  if (value.length !== 10) return `Enter a valid 10-digit ${label.toLowerCase()}`;
+  if (value.length !== 10)
+    return `Enter a valid 10-digit ${label.toLowerCase()}`;
 };
 
 /** Optional, but must be a real address when given. */
@@ -142,7 +147,8 @@ export function FamilyForm({ profile, contact }: FamilyFormProps) {
     <View className="gap-4">
       {/* Father's details, then mother's, so each parent reads as one block (as on the web). */}
       <TextField
-        label="Father's Name *"
+        label="Father's Name"
+        isRequired
         placeholder="Father's Name"
         value={fatherName}
         onChangeText={setFatherName}
@@ -151,7 +157,8 @@ export function FamilyForm({ profile, contact }: FamilyFormProps) {
         autoCorrect={false}
       />
       <TextField
-        label="Father's Occupation *"
+        label="Father's Occupation"
+        isRequired
         placeholder="Father's Occupation"
         value={fatherOccupation}
         onChangeText={setFatherOccupation}
@@ -159,7 +166,8 @@ export function FamilyForm({ profile, contact }: FamilyFormProps) {
         autoCapitalize="words"
       />
       <TextField
-        label="Father's Phone Number *"
+        label="Father's Phone Number"
+        isRequired
         placeholder="10-digit number"
         value={fatherPhone}
         onChangeText={(value) => setFatherPhone(allowNumbersOnly(value))}
@@ -181,7 +189,8 @@ export function FamilyForm({ profile, contact }: FamilyFormProps) {
       <View className="my-1 h-px bg-line" />
 
       <TextField
-        label="Mother's Name *"
+        label="Mother's Name"
+        isRequired
         placeholder="Mother's Name"
         value={motherName}
         onChangeText={setMotherName}
@@ -190,7 +199,8 @@ export function FamilyForm({ profile, contact }: FamilyFormProps) {
         autoCorrect={false}
       />
       <TextField
-        label="Mother's Occupation *"
+        label="Mother's Occupation"
+        isRequired
         placeholder="Mother's Occupation"
         value={motherOccupation}
         onChangeText={setMotherOccupation}
@@ -198,7 +208,8 @@ export function FamilyForm({ profile, contact }: FamilyFormProps) {
         autoCapitalize="words"
       />
       <TextField
-        label="Mother's Phone Number *"
+        label="Mother's Phone Number"
+        isRequired
         placeholder="10-digit number"
         value={motherPhone}
         onChangeText={(value) => setMotherPhone(allowNumbersOnly(value))}

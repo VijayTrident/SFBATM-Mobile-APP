@@ -6,6 +6,8 @@ import type {
   UpdateBasicDetailsRequest,
   UpdateFamilyRequest,
   UpdateLocationRequest,
+  UpdateLookingForRequest,
+  UpdatePreferencesRequest,
   UpdateProfessionalRequest,
   UpdateProfileResponse,
 } from "@/types/profile";
@@ -50,6 +52,24 @@ export const profileApi = api.injectEndpoints({
       }),
       invalidatesTags: ["Me"],
     }),
+    updatePreferences: build.mutation<
+      UpdateProfileResponse,
+      UpdatePreferencesRequest
+    >({
+      query: (body) => ({
+        url: "/profile/me/preferences",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+    }),
+    updateLookingFor: build.mutation<
+      UpdateProfileResponse,
+      UpdateLookingForRequest
+    >({
+      query: (body) => ({ url: "/profile/me", method: "PUT", body }),
+      invalidatesTags: ["Me"],
+    }),
   }),
 });
 
@@ -59,5 +79,7 @@ export const {
   useUpdateBasicDetailsMutation,
   useUpdateFamilyMutation,
   useUpdateLocationMutation,
+  useUpdateLookingForMutation,
+  useUpdatePreferencesMutation,
   useUpdateProfessionalMutation,
 } = profileApi;

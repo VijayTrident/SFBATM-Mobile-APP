@@ -97,3 +97,7 @@ export const EDUCATION_OPTIONS = toOptions([
 ]);
 
 export const FAMILY_TYPES = toOptions(["Nuclear", "Joint"]);
+
+export const PREFERRED_HEIGHT_OPTIONS: Option[] = HEIGHT_OPTIONS.map(
+  (option, i) => ({ value: String(HEIGHT_CM[i]), label: option.label }),
+);

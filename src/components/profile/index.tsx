@@ -1,4 +1,6 @@
 import MapPin from "lucide-react-native/icons/map-pin";
+import Search from "lucide-react-native/icons/search";
+import Settings from "lucide-react-native/icons/settings";
 import User from "lucide-react-native/icons/user";
 import Users from "lucide-react-native/icons/users";
 import {
@@ -13,6 +15,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BasicDetailsForm } from "@/components/profile/basic-details-form";
 import { FamilyForm } from "@/components/profile/family-form";
+import { LookingForForm } from "@/components/profile/looking-for-form";
+import { PreferencesForm } from "@/components/profile/preferences-form";
 import { LocationForm } from "@/components/profile/location-form";
 import { ProfileSection } from "@/components/profile/profile-section";
 import { Button } from "@/components/ui/button";
@@ -132,6 +136,14 @@ export function MyProfile() {
 
         <ProfileSection title="Professional" icon={BriefcasePlus}>
           <Professional key={profile.id} profile={profile} />
+        </ProfileSection>
+
+        <ProfileSection title="Preferences" icon={Settings}>
+          <PreferencesForm key={profile.id} profile={profile} />
+        </ProfileSection>
+
+        <ProfileSection title="What We Are Looking For?" icon={Search}>
+          <LookingForForm key={profile.id} profile={profile} />
         </ProfileSection>
       </ScrollView>
     </KeyboardAvoidingView>

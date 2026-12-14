@@ -13,6 +13,7 @@ type TextFieldProps = Omit<TextInputProps, "onFocus" | "onBlur"> & {
   ref?: Ref<ComponentRef<typeof TextInput>>;
   containerClassName?: string;
   disabled?: boolean;
+  isRequired?: boolean;
 };
 
 export function TextField({
@@ -23,6 +24,7 @@ export function TextField({
   ref,
   containerClassName,
   disabled = false,
+  isRequired = false,
   ...inputProps
 }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
@@ -36,7 +38,7 @@ export function TextField({
     <View className={containerClassName}>
       <View className="mb-1.5 min-h-6 flex-row items-center justify-between">
         <Text className="font-poppins-medium text-sm text-ink-label">
-          {label}
+          {label} {isRequired ? <Text className="text-danger">*</Text> : null}
         </Text>
         {labelAction}
       </View>

@@ -32,6 +32,17 @@ export type OwnProfile = {
   occupation: string | null;
   company: string | null;
   salaryUsd: number | null;
+  age: number | null;
+  lookingFor: string | null;
+  preference: {
+    ageMin: number | null;
+    ageMax: number | null;
+    heightMinCm: number | null;
+    heightMaxCm: number | null;
+    salaryMin: number | null;
+    locations: string[];
+    relocationOk: boolean | null;
+  } | null;
 };
 
 export type ProfileResponse = { profile: OwnProfile };
@@ -80,5 +91,17 @@ export type UpdateProfessionalRequest = {
   company: string;
   salaryUsd: number | null;
 };
+
+export type UpdatePreferencesRequest = {
+  ageMin: number | null;
+  ageMax: number | null;
+  heightMinCm: number | null;
+  heightMaxCm: number | null;
+  salaryMin: number | null;
+  locations: string[];
+  relocationOk: boolean;
+};
+
+export type UpdateLookingForRequest = { lookingFor: string };
 
 export type UpdateProfileResponse = { message: string; profile: OwnProfile };
