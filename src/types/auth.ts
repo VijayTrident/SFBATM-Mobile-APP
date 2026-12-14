@@ -82,4 +82,11 @@ export type MessageResponse = {
 export type MyContact = {
   email: string;
   phone: string;
+  /** Parents' real contact details; masked everywhere else. Null until Family is saved. */
+  family: {
+    fatherPhone: string | null;
+    fatherEmail: string | null;
+    motherPhone: string | null;
+    motherEmail: string | null;
+  } | null;
 };

@@ -1,5 +1,6 @@
 import MapPin from "lucide-react-native/icons/map-pin";
 import User from "lucide-react-native/icons/user";
+import Users from "lucide-react-native/icons/users";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -11,6 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BasicDetailsForm } from "@/components/profile/basic-details-form";
+import { FamilyForm } from "@/components/profile/family-form";
 import { LocationForm } from "@/components/profile/location-form";
 import { ProfileSection } from "@/components/profile/profile-section";
 import { Button } from "@/components/ui/button";
@@ -21,7 +23,9 @@ import {
   useGetMyProfileQuery,
 } from "@/services/profile-api";
 import { getApiErrorMessage } from "@/utils/api-error";
+import { BriefcasePlus } from "lucide-react-native";
 import PageTitle from "../ui/page-title";
+import { Professional } from "./professional";
 
 export function MyProfile() {
   const insets = useSafeAreaInsets();
@@ -34,7 +38,9 @@ export function MyProfile() {
   } = useGetMyProfileQuery();
 
   const { data: contact, isLoading: contactLoading } = useGetMyContactQuery();
-
+  console.log("====================================");
+  console.log("contact", contact);
+  console.log("====================================");
   if (isLoading || contactLoading) {
     return (
       <View className="flex-1 items-center justify-center gap-3 bg-background">
@@ -114,6 +120,18 @@ export function MyProfile() {
 
         <ProfileSection title="Location" icon={MapPin}>
           <LocationForm key={profile.id} profile={profile} />
+        </ProfileSection>
+
+        <ProfileSection title="Family Information" icon={Users}>
+          <FamilyForm
+            key={profile.id}
+            profile={profile}
+            contact={contact?.family}
+          />
+        </ProfileSection>
+
+        <ProfileSection title="Professional" icon={BriefcasePlus}>
+          <Professional key={profile.id} profile={profile} />
         </ProfileSection>
       </ScrollView>
     </KeyboardAvoidingView>

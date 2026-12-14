@@ -18,7 +18,20 @@ export type OwnProfile = {
   city: string | null;
   citizenshipStatus: string | null;
   relocation: string | null;
+  /** Contact fields here are masked; the real ones come from GET /profile/me/contact. */
+  family: {
+    fatherName: string | null;
+    fatherOccupation: string | null;
+    motherName: string | null;
+    motherOccupation: string | null;
+    siblings: number | null;
+    familyType: string | null;
+  } | null;
   completeness: number;
+  education: string | null;
+  occupation: string | null;
+  company: string | null;
+  salaryUsd: number | null;
 };
 
 export type ProfileResponse = { profile: OwnProfile };
@@ -46,6 +59,26 @@ export type UpdateLocationRequest = {
   city: string;
   citizenshipStatus: string;
   relocation: string | null;
+};
+
+export type UpdateFamilyRequest = {
+  fatherName: string;
+  fatherOccupation: string;
+  fatherPhone: string;
+  fatherEmail: string;
+  motherName: string;
+  motherOccupation: string;
+  motherPhone: string;
+  motherEmail: string;
+  siblings: number | null;
+  familyType: string | null;
+};
+
+export type UpdateProfessionalRequest = {
+  education: string;
+  occupation: string;
+  company: string;
+  salaryUsd: number | null;
 };
 
 export type UpdateProfileResponse = { message: string; profile: OwnProfile };

@@ -4,7 +4,9 @@ import type {
   OwnProfile,
   ProfileResponse,
   UpdateBasicDetailsRequest,
+  UpdateFamilyRequest,
   UpdateLocationRequest,
+  UpdateProfessionalRequest,
   UpdateProfileResponse,
 } from "@/types/profile";
 
@@ -26,12 +28,28 @@ export const profileApi = api.injectEndpoints({
       query: (body) => ({ url: "/profile/me", method: "PUT", body }),
       invalidatesTags: ["Me"],
     }),
-    updateLocation: build.mutation<UpdateProfileResponse, UpdateLocationRequest>(
-      {
-        query: (body) => ({ url: "/profile/me", method: "PUT", body }),
-        invalidatesTags: ["Me"],
-      },
-    ),
+    updateLocation: build.mutation<
+      UpdateProfileResponse,
+      UpdateLocationRequest
+    >({
+      query: (body) => ({ url: "/profile/me", method: "PUT", body }),
+      invalidatesTags: ["Me"],
+    }),
+    updateFamily: build.mutation<UpdateProfileResponse, UpdateFamilyRequest>({
+      query: (body) => ({ url: "/profile/me/family", method: "PUT", body }),
+      invalidatesTags: ["Me"],
+    }),
+    updateProfessional: build.mutation<
+      UpdateProfileResponse,
+      UpdateProfessionalRequest
+    >({
+      query: (body) => ({
+        url: "/profile/me",
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["Me"],
+    }),
   }),
 });
 
@@ -39,5 +57,7 @@ export const {
   useGetMyContactQuery,
   useGetMyProfileQuery,
   useUpdateBasicDetailsMutation,
+  useUpdateFamilyMutation,
   useUpdateLocationMutation,
+  useUpdateProfessionalMutation,
 } = profileApi;
