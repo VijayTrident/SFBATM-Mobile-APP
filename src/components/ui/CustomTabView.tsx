@@ -42,7 +42,7 @@ export default function CustomTabView({
 
   return (
     <TabView
-      style={{ flex: 1, padding: "10px" }}
+      style={{ flex: 1 }}
       navigationState={{ index, routes }}
       onIndexChange={handleIndexChange}
       initialLayout={{ width: layout.width }}
@@ -50,7 +50,6 @@ export default function CustomTabView({
       lazy
       renderScene={({ route }) => {
         const tab = tabs.find((item) => item.key === route.key);
-
         return tab?.component ?? null;
       }}
       commonOptions={{

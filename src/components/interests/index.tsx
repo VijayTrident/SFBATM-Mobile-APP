@@ -23,10 +23,10 @@ export function Interests() {
 
   return (
     <View
-      className="flex-1 bg-background"
+      className="flex-1 bg-background px-3"
       style={{ paddingTop: insets.top + 16 }}
     >
-      <View className="px-5">
+      <View className="px-2">
         <PageTitle title="Interests" />
       </View>
 
