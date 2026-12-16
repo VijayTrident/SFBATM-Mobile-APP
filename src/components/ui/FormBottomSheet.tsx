@@ -1,10 +1,10 @@
 import {
-    BottomSheetBackdrop,
-    BottomSheetBackdropProps,
-    BottomSheetFooter,
-    BottomSheetFooterProps,
-    BottomSheetModal,
-    BottomSheetScrollView,
+  BottomSheetBackdrop,
+  BottomSheetBackdropProps,
+  BottomSheetFooter,
+  BottomSheetFooterProps,
+  BottomSheetModal,
+  BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
 import { X } from "lucide-react-native";
 import React, { useCallback, useEffect, useRef } from "react";
@@ -20,10 +20,11 @@ interface FormBottomSheetProps {
   description?: string;
   mode?: "create" | "edit";
   children: React.ReactNode;
-  onClose: () => void;
-  onSubmit: () => void | Promise<void>;
+  onClose?: () => void;
+  onSubmit?: () => void | Promise<void>;
   loading?: boolean;
   disabled?: boolean;
+  isFooter?: boolean;
   submitText?: string;
   cancelText?: string;
   snapPoints?: (string | number)[];
@@ -39,6 +40,7 @@ const FormBottomSheet = ({
   onSubmit,
   loading = false,
   disabled = false,
+  isFooter = true,
   submitText,
   cancelText = "Cancel",
   snapPoints = ["75%", "95%"],
@@ -59,7 +61,7 @@ const FormBottomSheet = ({
 
   const handleDismiss = useCallback(() => {
     isPresentedRef.current = false;
-    onClose();
+    onClose && onClose();
   }, [onClose]);
 
   const renderBackdrop = useCallback(
@@ -97,7 +99,7 @@ const FormBottomSheet = ({
           <View className="flex-1">
             <Button
               label={submitText ?? (mode === "create" ? "Create" : "Update")}
-              onPress={() => void onSubmit()}
+              onPress={() => onSubmit && void onSubmit()}
               disabled={disabled}
               loading={loading}
             />
@@ -126,7 +128,7 @@ const FormBottomSheet = ({
       enableDismissOnClose
       onDismiss={handleDismiss}
       backdropComponent={renderBackdrop}
-      footerComponent={renderFooter}
+      footerComponent={isFooter ? renderFooter : undefined}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"

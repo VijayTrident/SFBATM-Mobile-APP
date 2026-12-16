@@ -72,6 +72,6 @@ const baseQueryWithReauth: BaseQueryFn<
 export const api = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Me", "Profiles"],
+  tagTypes: ["Me", "Profiles", "Notifications", "NotificationCount"],
   endpoints: () => ({}),
 });

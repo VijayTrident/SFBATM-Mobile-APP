@@ -214,6 +214,7 @@ export function SearchProfiles() {
             </View>
           ) : null}
         </TouchableOpacity>
+
         <TextField
           placeholder="Search by name or keyword..."
           value={search}
