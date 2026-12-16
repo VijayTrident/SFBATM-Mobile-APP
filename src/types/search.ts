@@ -37,3 +37,11 @@ export type SearchProfilesResponse = {
   profiles: ProfileCard[];
   pagination: Pagination;
 };
+
+export type FilterOptions = {
+  cities: string[];
+  states: string[];
+  educations: string[];
+  citizenshipStatuses: string[];
+  maritalStatuses: string[];
+};

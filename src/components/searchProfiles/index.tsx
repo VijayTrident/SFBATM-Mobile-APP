@@ -7,8 +7,8 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
-  View,
   useWindowDimensions,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -22,7 +22,16 @@ import { NoRecords } from "@/components/ui/no-records";
 import { useSearchProfilesQuery } from "@/services/profiles-api";
 import type { ProfileCard as ProfileCardData } from "@/types/dashboard";
 import type { SearchFilters } from "@/types/search";
+
 import { getApiErrorMessage } from "@/utils/api-error";
+import {
+  countActiveFilters,
+  DEFAULT_FILTER_DRAFT,
+  draftToFilters,
+  type FilterDraft,
+  SearchFiltersForm,
+  validateDraft,
+} from "./search-filters";
 
 import FormBottomSheet from "../ui/FormBottomSheet";
 import PageTitle from "../ui/page-title";
@@ -33,11 +42,6 @@ const GRID_GAP = 12;
 const PAGE_SIZE = 12;
 const LOAD_MORE_THRESHOLD = 400;
 const SEARCH_DEBOUNCE_MS = 400;
-
-const toNumber = (value: string) => {
-  const n = Number(value);
-  return value.trim() === "" || Number.isNaN(n) ? undefined : n;
-};
 
 export function SearchProfiles() {
   const insets = useSafeAreaInsets();
@@ -57,7 +61,15 @@ export function SearchProfiles() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  const [appliedFilters, setAppliedFilters] = useState<SearchFilters>({});
+  const [draft, setDraft] = useState<FilterDraft>(DEFAULT_FILTER_DRAFT);
+  const [appliedDraft, setAppliedDraft] =
+    useState<FilterDraft>(DEFAULT_FILTER_DRAFT);
+  const appliedFilters = useMemo<SearchFilters>(
+    () => draftToFilters(appliedDraft),
+    [appliedDraft],
+  );
+  const activeFilterCount = countActiveFilters(appliedDraft);
+  const draftHasErrors = Object.keys(validateDraft(draft)).length > 0;
 
   const filters = useMemo<SearchFilters>(
     () => ({ ...appliedFilters, q: debouncedSearch }),
@@ -126,36 +138,28 @@ export function SearchProfiles() {
     console.log("view profile", profile.id);
   };
 
-  const [memberCode, setMemberCode] = useState<string>("");
+  const openFilters = () => {
+    setDraft(appliedDraft);
+    setVisible(true);
+  };
 
-  const [minAge, setMinAge] = useState<string>("21");
-  const [maxAge, setMaxAge] = useState<string>("45");
+  const closeFilters = () => {
+    setVisible(false);
+    setDraft(appliedDraft);
+  };
 
-  const [state, setState] = useState<string>("");
-  const [city, setCity] = useState<string>("");
-
-  const [minSalary, setMinSalary] = useState<string>("");
-  const [maxSalary, setMaxSalary] = useState<string>("");
-
-  const [citizenshipStatus, setCitizenshipStatus] = useState<string>("");
-  const [maritalStatus, setMaritalStatus] = useState<string>("");
-  const [education, setEducation] = useState<string>("");
-  const [relocation, setRelocation] = useState<string>("");
+  const handleClearFilters = () => {
+    setDraft(DEFAULT_FILTER_DRAFT);
+    setAppliedDraft(DEFAULT_FILTER_DRAFT);
+    setSearch("");
+    setDebouncedSearch("");
+    setPage(1);
+    setVisible(false);
+  };
 
   const handleApplyFilters = () => {
-    setAppliedFilters({
-      memberCode,
-      ageMin: toNumber(minAge),
-      ageMax: toNumber(maxAge),
-      state,
-      city,
-      salaryMin: toNumber(minSalary),
-      salaryMax: toNumber(maxSalary),
-      citizenshipStatus,
-      maritalStatus,
-      education,
-      relocation,
-    });
+    if (draftHasErrors) return;
+    setAppliedDraft(draft);
     setPage(1);
     setVisible(false);
   };
@@ -181,9 +185,13 @@ export function SearchProfiles() {
       <View className="w-full flex-row items-center justify-between flex-wrap gap-4">
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel="Open filters"
+          accessibilityLabel={
+            activeFilterCount
+              ? `Open filters, ${activeFilterCount} active`
+              : "Open filters"
+          }
           activeOpacity={0.85}
-          onPress={() => setVisible(true)}
+          onPress={openFilters}
           style={styles.filterShadow}
         >
           <LinearGradient
@@ -195,6 +203,16 @@ export function SearchProfiles() {
           >
             <SlidersHorizontal size={24} color={colors.surface} />
           </LinearGradient>
+          {activeFilterCount ? (
+            <View
+              className="absolute -right-1.5 -top-1.5 h-5 min-w-5 items-center justify-center rounded-full border-2 border-surface bg-secondary px-1"
+              pointerEvents="none"
+            >
+              <Text className="font-poppins-bold text-[10px] text-white">
+                {activeFilterCount}
+              </Text>
+            </View>
+          ) : null}
         </TouchableOpacity>
         <TextField
           placeholder="Search by name or keyword..."
@@ -265,19 +283,17 @@ export function SearchProfiles() {
       {/* Filter Form */}
       <FormBottomSheet
         visible={visible}
-        title="Search Profiles"
-        onClose={() => setVisible(false)}
+        title="Filters"
+        description="Find your perfect match from our community"
+        onClose={closeFilters}
         onSubmit={handleApplyFilters}
         submitText="Apply Filters"
-        description="Find your perfect match from our community"
+        disabled={draftHasErrors}
       >
-        <TextField
-          placeholder="Search by name or keyword..."
-          value={search}
-          onChangeText={(value) => setSearch(value)}
-          autoComplete="name"
-          textContentType="name"
-          containerClassName="flex-1"
+        <SearchFiltersForm
+          draft={draft}
+          onChange={setDraft}
+          onClear={handleClearFilters}
         />
       </FormBottomSheet>
     </ScrollView>

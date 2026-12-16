@@ -1,5 +1,6 @@
 import { api } from "@/services/api";
 import type {
+  FilterOptions,
   SearchProfilesParams,
   SearchProfilesResponse,
 } from "@/types/search";
@@ -43,7 +44,12 @@ export const profilesApi = api.injectEndpoints({
         currentArg?.page !== previousArg?.page,
       providesTags: ["Profiles"],
     }),
+    getFilterOptions: build.query<FilterOptions, void>({
+      query: () => "/profiles/filter-options",
+      providesTags: ["Profiles"],
+    }),
   }),
 });
 
-export const { useSearchProfilesQuery } = profilesApi;
+export const { useSearchProfilesQuery, useGetFilterOptionsQuery } =
+  profilesApi;
