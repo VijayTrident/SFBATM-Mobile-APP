@@ -15,6 +15,12 @@ import {
 } from "@/utils/session-storage";
 
 export const API_URL = `${process.env.EXPO_PUBLIC_API_URL ?? ""}/api`;
+
+/** A file the API serves from its root (e.g. a photo's "/uploads/…" path) as a full URL. */
+export const fileUrl = (path: string) =>
+  /^https?:\/\//.test(path)
+    ? path
+    : `${process.env.EXPO_PUBLIC_API_URL ?? ""}${path}`;
 console.log("API_URL", API_URL);
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_URL,

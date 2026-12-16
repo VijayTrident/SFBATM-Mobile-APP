@@ -70,6 +70,43 @@ export const profileApi = api.injectEndpoints({
       query: (body) => ({ url: "/profile/me", method: "PUT", body }),
       invalidatesTags: ["Me"],
     }),
+    /** Body is FormData with one "photos" part per image (max 5 in all, 5MB each). */
+    uploadPhotos: build.mutation<UpdateProfileResponse, FormData>({
+      query: (body) => ({ url: "/profile/me/photos", method: "POST", body }),
+      invalidatesTags: ["Me"],
+    }),
+    deletePhoto: build.mutation<UpdateProfileResponse, string>({
+      query: (id) => ({ url: `/profile/me/photos/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Me"],
+    }),
+    setPrimaryPhoto: build.mutation<UpdateProfileResponse, string>({
+      query: (id) => ({
+        url: `/profile/me/photos/${id}/primary`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Me"],
+    }),
+    setPhotoVisibility: build.mutation<
+      UpdateProfileResponse,
+      { id: string; isHidden: boolean }
+    >({
+      query: ({ id, isHidden }) => ({
+        url: `/profile/me/photos/${id}/visibility`,
+        method: "PATCH",
+        body: { isHidden },
+      }),
+      invalidatesTags: ["Me"],
+    }),
+    setPhotoPrivacy: build.mutation<UpdateProfileResponse, { hidden: boolean }>(
+      {
+        query: (body) => ({
+          url: "/profile/me/photo-privacy",
+          method: "PATCH",
+          body,
+        }),
+        invalidatesTags: ["Me"],
+      },
+    ),
   }),
 });
 
@@ -82,4 +119,9 @@ export const {
   useUpdateLookingForMutation,
   useUpdatePreferencesMutation,
   useUpdateProfessionalMutation,
+  useUploadPhotosMutation,
+  useDeletePhotoMutation,
+  useSetPrimaryPhotoMutation,
+  useSetPhotoVisibilityMutation,
+  useSetPhotoPrivacyMutation,
 } = profileApi;

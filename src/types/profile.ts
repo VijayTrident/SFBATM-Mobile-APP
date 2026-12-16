@@ -34,6 +34,8 @@ export type OwnProfile = {
   salaryUsd: number | null;
   age: number | null;
   lookingFor: string | null;
+  photos: ProfilePhoto[];
+  photosHidden: boolean;
   preference: {
     ageMin: number | null;
     ageMax: number | null;
@@ -43,6 +45,14 @@ export type OwnProfile = {
     locations: string[];
     relocationOk: boolean | null;
   } | null;
+};
+
+export type ProfilePhoto = {
+  id: string;
+  url: string;
+  isPrimary: boolean;
+  isHidden: boolean;
+  order: number;
 };
 
 export type ProfileResponse = { profile: OwnProfile };
