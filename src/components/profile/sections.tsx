@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react-native";
+import { type LucideIcon } from "lucide-react-native";
 import Briefcase from "lucide-react-native/icons/briefcase";
 import ImageIcon from "lucide-react-native/icons/image";
 import MapPin from "lucide-react-native/icons/map-pin";
@@ -8,6 +8,9 @@ import User from "lucide-react-native/icons/user";
 import Users from "lucide-react-native/icons/users";
 import type { ReactNode } from "react";
 
+import { Matches } from "@/components/interests/matches";
+import { ReceivedInterests } from "@/components/interests/received-interests";
+import { SentInterests } from "@/components/interests/sent-interests";
 import { BasicDetailsForm } from "@/components/profile/basic-details-form";
 import { FamilyForm } from "@/components/profile/family-form";
 import { LocationForm } from "@/components/profile/location-form";
@@ -74,4 +77,17 @@ export const PROFILE_SECTIONS: ProfileSection[] = [
     icon: ImageIcon,
     render: ({ profile }) => <PhotosPanel profile={profile} />,
   },
+];
+
+export type InterestSection = {
+  key: string;
+  title: string;
+  component: ReactNode;
+};
+
+export const INTERESTS_SECTIONS: InterestSection[] = [
+  { key: "received", title: "Received", component: <ReceivedInterests /> },
+  { key: "sent", title: "Sent", component: <SentInterests /> },
+  { key: "matches", title: "Matches", component: <Matches /> },
+  // { key: "shortlist", title: "Shortlist", component: <Shortlist /> },
 ];

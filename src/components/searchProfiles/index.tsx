@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Alert,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   RefreshControl,
@@ -19,6 +20,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import { ProfileCard } from "@/components/common/profile-card";
 import { NoRecords } from "@/components/ui/no-records";
+import {
+  useAddToShortlistMutation,
+  useRemoveFromShortlistMutation,
+  useSendInterestMutation,
+} from "@/services/interests-api";
 import { useSearchProfilesQuery } from "@/services/profiles-api";
 import type { ProfileCard as ProfileCardData } from "@/types/dashboard";
 import type { SearchFilters } from "@/types/search";
@@ -84,22 +90,13 @@ export function SearchProfiles() {
   const isLoadingMore = isFetching && page > 1;
   const [refreshing, setRefreshing] = useState(false);
 
-  const [shortlistOverrides, setShortlistOverrides] = useState<
-    Record<string, boolean>
-  >({});
-  const [sentInterestIds, setSentInterestIds] = useState<Set<string>>(
-    () => new Set(),
-  );
+  // Both mutations patch the cached search results, so cards update in place.
+  const [sendInterest, { isLoading: sendingInterest, originalArgs: sendingTo }] =
+    useSendInterestMutation();
+  const [addToShortlist] = useAddToShortlistMutation();
+  const [removeFromShortlist] = useRemoveFromShortlistMutation();
 
-  const profiles = useMemo(
-    () =>
-      (data?.profiles ?? []).map((p) =>
-        p.id in shortlistOverrides
-          ? { ...p, shortlisted: shortlistOverrides[p.id] }
-          : p,
-      ),
-    [data?.profiles, shortlistOverrides],
-  );
+  const profiles = data?.profiles ?? [];
 
   const handleRefresh = async () => {
     setRefreshing(true);
@@ -123,15 +120,26 @@ export function SearchProfiles() {
     }
   };
 
-  const handleToggleShortlist = (profile: ProfileCardData) => {
-    setShortlistOverrides((prev) => ({
-      ...prev,
-      [profile.id]: !profile.shortlisted,
-    }));
+  const handleToggleShortlist = async (profile: ProfileCardData) => {
+    try {
+      if (profile.shortlisted) await removeFromShortlist(profile.id).unwrap();
+      else await addToShortlist(profile.id).unwrap();
+    } catch (err) {
+      Alert.alert(
+        profile.shortlisted
+          ? "Couldn't remove from shortlist"
+          : "Couldn't add to shortlist",
+        getApiErrorMessage(err as never),
+      );
+    }
   };
 
-  const handleSendInterest = (profile: ProfileCardData) => {
-    setSentInterestIds((prev) => new Set(prev).add(profile.id));
+  const handleSendInterest = async (profile: ProfileCardData) => {
+    try {
+      await sendInterest({ userId: profile.id }).unwrap();
+    } catch (err) {
+      Alert.alert("Couldn't send interest", getApiErrorMessage(err as never));
+    }
   };
 
   const handleViewProfile = (profile: ProfileCardData) => {
@@ -255,8 +263,8 @@ export function SearchProfiles() {
                 <ProfileCard
                   compact
                   profile={profile}
-                  interestSent={
-                    sentInterestIds.has(profile.id) || Boolean(profile.interest)
+                  sendingInterest={
+                    sendingInterest && sendingTo?.userId === profile.id
                   }
                   onViewProfile={handleViewProfile}
                   onSendInterest={handleSendInterest}

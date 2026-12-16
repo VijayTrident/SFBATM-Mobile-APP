@@ -32,14 +32,14 @@ type ProfileCardProps = {
 };
 
 /** heightKey 1 = 4ft, one inch per step → e.g. 19 → 5'6". */
-function formatHeight(heightKey: string | null) {
+export function formatHeight(heightKey: string | null) {
   const key = Number(heightKey);
   if (!heightKey || !Number.isFinite(key) || key < 1) return null;
   const totalInches = key - 1 + 48;
   return `${Math.floor(totalInches / 12)}'${totalInches % 12}"`;
 }
 
-function getInitials(profile: ProfileCardData) {
+export function getInitials(profile: ProfileCardData) {
   const first = profile.firstName.trim()[0] ?? "";
   const last = profile.lastNameInitial.trim()[0] ?? "";
   return `${first}${last}`.toUpperCase();

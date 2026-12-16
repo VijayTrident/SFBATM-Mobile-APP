@@ -1,10 +1,5 @@
-import { ScreenPlaceholder } from "@/components/common/screen-placeholder";
+import { Interests } from "@/components/interests";
 
 export default function InterestsScreen() {
-  return (
-    <ScreenPlaceholder
-      title="Interests"
-      description="Interests you've sent and received will appear here."
-    />
-  );
+  return <Interests />;
 }

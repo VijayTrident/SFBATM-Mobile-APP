@@ -21,7 +21,7 @@ import { colors, recentGradient, tintGradient } from "@/constants/theme";
 import { useGetDashboardStatsQuery } from "@/services/dashboard-api";
 import { selectCurrentUser } from "@/store/auth-slice";
 import { useAppSelector } from "@/store/hooks";
-import type { InterestStatus } from "@/types/dashboard";
+import { STATUS_BADGE } from "@/components/interests/status-badge";
 import { getApiErrorMessage } from "@/utils/api-error";
 import { NoRecords } from "../ui/no-records";
 import PageTitle from "../ui/page-title";
@@ -36,27 +36,6 @@ interface StatCardProps {
   tone: "primary" | "info" | "warning" | "success";
   onPress?: () => void;
 }
-
-/**
- * Badge style per interest status. Class names are written out in full because
- * Tailwind only generates classes it finds in the source (no `bg-${color}`).
- */
-const STATUS_BADGE: Record<
-  InterestStatus,
-  { label: string; container: string; text: string }
-> = {
-  PENDING: {
-    label: "Pending",
-    container: "bg-warning-bg",
-    text: "text-warning",
-  },
-  ACCEPTED: {
-    label: "Accepted",
-    container: "bg-success-bg",
-    text: "text-success-text",
-  },
-  DECLINED: { label: "Declined", container: "bg-line", text: "text-ink-muted" },
-};
 
 export function Home() {
   const user = useAppSelector(selectCurrentUser);
