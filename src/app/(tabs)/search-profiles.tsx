@@ -1,10 +1,5 @@
-import { ScreenPlaceholder } from "@/components/common/screen-placeholder";
+import { SearchProfiles } from "@/components/searchProfiles";
 
 export default function SearchProfilesScreen() {
-  return (
-    <ScreenPlaceholder
-      title="SearchProfiles"
-      description="Profiles that match your preferences will appear here."
-    />
-  );
+  return <SearchProfiles />;
 }

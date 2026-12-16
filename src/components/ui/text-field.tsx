@@ -4,11 +4,9 @@ import { Text, TextInput, View, type TextInputProps } from "react-native";
 import { colors } from "@/constants/theme";
 
 type TextFieldProps = Omit<TextInputProps, "onFocus" | "onBlur"> & {
-  label: string;
+  label?: string;
   error?: string;
-  /** Shown opposite the label, e.g. a link. */
   labelAction?: ReactNode;
-  /** Shown inside the field, after the text. */
   trailing?: ReactNode;
   ref?: Ref<ComponentRef<typeof TextInput>>;
   containerClassName?: string;
@@ -36,12 +34,14 @@ export function TextField({
 
   return (
     <View className={containerClassName}>
-      <View className="mb-1.5 min-h-6 flex-row items-center justify-between">
-        <Text className="font-poppins-medium text-sm text-ink-label">
-          {label} {isRequired ? <Text className="text-danger">*</Text> : null}
-        </Text>
-        {labelAction}
-      </View>
+      {label && (
+        <View className="mb-1.5 min-h-6 flex-row items-center justify-between">
+          <Text className="font-poppins-medium text-sm text-ink-label">
+            {label} {isRequired ? <Text className="text-danger">*</Text> : null}
+          </Text>
+          {labelAction}
+        </View>
+      )}
       <View
         className="min-h-[52px] flex-row items-center rounded-xl bg-surface"
         style={{ borderWidth: 1.5, borderColor }}
