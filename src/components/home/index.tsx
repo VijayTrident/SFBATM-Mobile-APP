@@ -127,7 +127,7 @@ export function Home() {
         />
       }
     >
-      <PageTitle title="Dashboard" />
+      <PageTitle title="Dashboard" className="pl-1" />
 
       <LinearGradient
         colors={tintGradient}

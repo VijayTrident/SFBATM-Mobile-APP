@@ -11,7 +11,6 @@ import Trash2 from "lucide-react-native/icons/trash-2";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Platform,
   Pressable,
   Switch,
@@ -31,6 +30,7 @@ import {
 } from "@/services/profile-api";
 import type { OwnProfile, ProfilePhoto } from "@/types/profile";
 import { getApiErrorMessage } from "@/utils/api-error";
+import ConfirmationModal from "../ui/ConfirmationModal";
 
 // Same limits as the backend's upload middleware.
 const MAX_PHOTOS = 5;
@@ -51,24 +51,14 @@ function toUploadPart(asset: ImagePicker.ImagePickerAsset): Blob {
   return asset.file ?? new FsFile(asset.uri);
 }
 
-function confirmDelete(onConfirm: () => void) {
-  const message = "Delete this photo? This can't be undone.";
-  if (Platform.OS === "web") {
-    if (window.confirm(message)) onConfirm();
-    return;
-  }
-  Alert.alert("Delete photo", message, [
-    { text: "Cancel", style: "cancel" },
-    { text: "Delete", style: "destructive", onPress: onConfirm },
-  ]);
-}
-
 export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
   const photos = profile.photos ?? [];
   const allHidden = Boolean(profile.photosHidden);
 
   const [pickError, setPickError] = useState<string>();
   const [busyId, setBusyId] = useState<string>();
+  // The photo waiting for "Delete" in the confirmation modal; the modal shows while it's set.
+  const [pendingDeleteId, setPendingDeleteId] = useState<string>();
 
   const [uploadPhotos, upload] = useUploadPhotosMutation();
   const [deletePhoto, del] = useDeletePhotoMutation();
@@ -134,6 +124,19 @@ export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
     }
   };
 
+  const removePhoto = (id: string) =>
+    runOnPhoto(id, () => deletePhoto(id).unwrap());
+
+  function confirmDelete(id: string) {
+    if (Platform.OS === "web") {
+      if (window.confirm("Delete this photo? This can't be undone.")) {
+        void removePhoto(id);
+      }
+      return;
+    }
+    setPendingDeleteId(id);
+  }
+
   return (
     <View className="gap-4">
       {/* Hide all photos */}
@@ -193,11 +196,7 @@ export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
                 }).unwrap(),
               )
             }
-            onDelete={() =>
-              confirmDelete(() =>
-                runOnPhoto(photo.id, () => deletePhoto(photo.id).unwrap()),
-              )
-            }
+            onDelete={() => confirmDelete(photo.id)}
           />
         ))}
 
@@ -210,6 +209,7 @@ export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
             className="items-center justify-center gap-2 rounded-2xl border-2 border-dashed active:opacity-70"
             style={{
               width: "48%",
+              height: "48%",
               aspectRatio: 1,
               borderColor: "rgba(133, 0, 31, 0.22)",
               backgroundColor: "rgba(133, 0, 31, 0.02)",
@@ -248,6 +248,21 @@ export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
       <Text className="font-poppins text-xs text-ink-placeholder">
         Up to {MAX_PHOTOS} photos, JPG/PNG/WebP, max 5MB each.
       </Text>
+
+      <ConfirmationModal
+        visible={pendingDeleteId !== undefined}
+        title="Delete Photo"
+        message="Are you sure you want to delete this photo? This can't be undone."
+        confirmText="Delete"
+        cancelText="Cancel"
+        variant="danger"
+        onConfirm={() => {
+          const id = pendingDeleteId;
+          setPendingDeleteId(undefined);
+          if (id) void removePhoto(id);
+        }}
+        onCancel={() => setPendingDeleteId(undefined)}
+      />
     </View>
   );
 }

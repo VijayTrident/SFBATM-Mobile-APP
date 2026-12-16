@@ -26,11 +26,11 @@ export default function TabLayout() {
         />
       </NativeTabs.Trigger>
 
-      <NativeTabs.Trigger name="matches">
-        <NativeTabs.Trigger.Label>Matches</NativeTabs.Trigger.Label>
+      <NativeTabs.Trigger name="search-profiles">
+        <NativeTabs.Trigger.Label>Search Profiles</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          sf={{ default: "person.2", selected: "person.2.fill" }}
-          md="group"
+          sf={{ default: "magnifyingglass", selected: "magnifyingglass" }}
+          md="search"
         />
       </NativeTabs.Trigger>
 
