@@ -1,28 +1,130 @@
 import {
+  ActivityIndicator,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   RefreshControl,
   ScrollView,
   StyleSheet,
+  Text,
   TouchableOpacity,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors, premiumGradient } from "@/constants/theme";
-import { selectCurrentUser } from "@/store/auth-slice";
-import { useAppSelector } from "@/store/hooks";
 import { LinearGradient } from "expo-linear-gradient";
 import { SlidersHorizontal } from "lucide-react-native";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+import { ProfileCard } from "@/components/common/profile-card";
+import { NoRecords } from "@/components/ui/no-records";
+import { useSearchProfilesQuery } from "@/services/profiles-api";
+import type { ProfileCard as ProfileCardData } from "@/types/dashboard";
+import type { SearchFilters } from "@/types/search";
+import { getApiErrorMessage } from "@/utils/api-error";
+
 import FormBottomSheet from "../ui/FormBottomSheet";
 import PageTitle from "../ui/page-title";
 import { TextField } from "../ui/text-field";
 
+const SCREEN_PADDING = 16;
+const GRID_GAP = 12;
+const PAGE_SIZE = 12;
+const LOAD_MORE_THRESHOLD = 400;
+const SEARCH_DEBOUNCE_MS = 400;
+
+const toNumber = (value: string) => {
+  const n = Number(value);
+  return value.trim() === "" || Number.isNaN(n) ? undefined : n;
+};
+
 export function SearchProfiles() {
-  const user = useAppSelector(selectCurrentUser);
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
+  const cardWidth = (windowWidth - SCREEN_PADDING * 2 - GRID_GAP) / 2;
 
   const [search, setSearch] = useState("");
   const [visible, setVisible] = useState(false);
+
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search.trim());
+      setPage(1);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const [appliedFilters, setAppliedFilters] = useState<SearchFilters>({});
+
+  const filters = useMemo<SearchFilters>(
+    () => ({ ...appliedFilters, q: debouncedSearch }),
+    [appliedFilters, debouncedSearch],
+  );
+
+  const { data, error, isLoading, isFetching, refetch } =
+    useSearchProfilesQuery({ ...filters, page, pageSize: PAGE_SIZE });
+
+  const pagination = data?.pagination;
+  const hasMore = pagination ? pagination.page < pagination.totalPages : false;
+  const isLoadingMore = isFetching && page > 1;
+  const [refreshing, setRefreshing] = useState(false);
+
+  const [shortlistOverrides, setShortlistOverrides] = useState<
+    Record<string, boolean>
+  >({});
+  const [sentInterestIds, setSentInterestIds] = useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const profiles = useMemo(
+    () =>
+      (data?.profiles ?? []).map((p) =>
+        p.id in shortlistOverrides
+          ? { ...p, shortlisted: shortlistOverrides[p.id] }
+          : p,
+      ),
+    [data?.profiles, shortlistOverrides],
+  );
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    try {
+      if (page === 1) await refetch();
+      else setPage(1);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const handleScroll = ({
+    nativeEvent,
+  }: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const { layoutMeasurement, contentOffset, contentSize } = nativeEvent;
+    const nearEnd =
+      layoutMeasurement.height + contentOffset.y >=
+      contentSize.height - LOAD_MORE_THRESHOLD;
+    if (nearEnd && hasMore && !isFetching && pagination) {
+      setPage(pagination.page + 1);
+    }
+  };
+
+  const handleToggleShortlist = (profile: ProfileCardData) => {
+    setShortlistOverrides((prev) => ({
+      ...prev,
+      [profile.id]: !profile.shortlisted,
+    }));
+  };
+
+  const handleSendInterest = (profile: ProfileCardData) => {
+    setSentInterestIds((prev) => new Set(prev).add(profile.id));
+  };
+
+  const handleViewProfile = (profile: ProfileCardData) => {
+    console.log("view profile", profile.id);
+  };
 
   const [memberCode, setMemberCode] = useState<string>("");
 
@@ -40,15 +142,35 @@ export function SearchProfiles() {
   const [education, setEducation] = useState<string>("");
   const [relocation, setRelocation] = useState<string>("");
 
+  const handleApplyFilters = () => {
+    setAppliedFilters({
+      memberCode,
+      ageMin: toNumber(minAge),
+      ageMax: toNumber(maxAge),
+      state,
+      city,
+      salaryMin: toNumber(minSalary),
+      salaryMax: toNumber(maxSalary),
+      citizenshipStatus,
+      maritalStatus,
+      education,
+      relocation,
+    });
+    setPage(1);
+    setVisible(false);
+  };
+
   return (
     <ScrollView
       className="flex-1 bg-background"
       contentContainerClassName="gap-4 px-4 pb-8"
       contentContainerStyle={{ paddingTop: insets.top + 16 }}
+      onScroll={handleScroll}
+      scrollEventThrottle={200}
       refreshControl={
         <RefreshControl
-          refreshing={false}
-          onRefresh={() => {}}
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
           tintColor={colors.primary.DEFAULT}
           colors={[colors.primary.DEFAULT]}
         />
@@ -86,12 +208,66 @@ export function SearchProfiles() {
 
       <View className="my-1 h-px bg-line" />
 
+      {/* Results */}
+      {isLoading || (isFetching && page === 1 && !refreshing) ? (
+        <View className="items-center py-16">
+          <ActivityIndicator size="large" color={colors.primary.DEFAULT} />
+        </View>
+      ) : error && !profiles.length ? (
+        <NoRecords
+          variant="card"
+          title="Couldn't load profiles"
+          description={getApiErrorMessage(error)}
+          actionLabel="Try again"
+          onAction={refetch}
+        />
+      ) : profiles.length ? (
+        <>
+          {pagination ? (
+            <Text className="pl-1 font-poppins text-sm text-ink-muted">
+              {pagination.total}{" "}
+              {pagination.total === 1 ? "profile" : "profiles"} found
+            </Text>
+          ) : null}
+
+          <View className="flex-row flex-wrap" style={{ gap: GRID_GAP }}>
+            {profiles.map((profile) => (
+              <View key={profile.id} style={{ width: cardWidth }}>
+                <ProfileCard
+                  compact
+                  profile={profile}
+                  interestSent={
+                    sentInterestIds.has(profile.id) || Boolean(profile.interest)
+                  }
+                  onViewProfile={handleViewProfile}
+                  onSendInterest={handleSendInterest}
+                  onToggleShortlist={handleToggleShortlist}
+                />
+              </View>
+            ))}
+          </View>
+
+          {isLoadingMore ? (
+            <ActivityIndicator
+              className="py-4"
+              color={colors.primary.DEFAULT}
+            />
+          ) : null}
+        </>
+      ) : (
+        <NoRecords
+          variant="card"
+          title="No profiles found"
+          description="Try a different name, keyword or filter."
+        />
+      )}
+
       {/* Filter Form */}
       <FormBottomSheet
         visible={visible}
         title="Search Profiles"
         onClose={() => setVisible(false)}
-        onSubmit={() => setVisible(false)}
+        onSubmit={handleApplyFilters}
         submitText="Apply Filters"
         description="Find your perfect match from our community"
       >

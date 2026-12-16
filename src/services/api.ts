@@ -16,7 +16,6 @@ import {
 
 export const API_URL = `${process.env.EXPO_PUBLIC_API_URL ?? ""}/api`;
 
-/** A file the API serves from its root (e.g. a photo's "/uploads/…" path) as a full URL. */
 export const fileUrl = (path: string) =>
   /^https?:\/\//.test(path)
     ? path
@@ -43,7 +42,6 @@ const baseQueryWithReauth: BaseQueryFn<
 
   const url = typeof args === "string" ? args : args.url;
   const hadToken = (apiContext.getState() as RootState).auth.accessToken;
-  // A 401 from login itself means wrong credentials, not an expired session.
   if (result.error?.status !== 401 || !hadToken || url.startsWith("/auth/")) {
     return result;
   }
@@ -74,6 +72,6 @@ const baseQueryWithReauth: BaseQueryFn<
 export const api = createApi({
   reducerPath: "api",
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Me"],
+  tagTypes: ["Me", "Profiles"],
   endpoints: () => ({}),
 });
