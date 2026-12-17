@@ -28,7 +28,7 @@ type SelectFieldProps<T extends SelectOption> = {
   isRequired?: boolean;
 };
 
-const FONT = "Poppins_400Regular";
+const FONT = "Poppins-Regular";
 const TEXT = { fontFamily: FONT, fontSize: 15 } as const;
 const ROW_HEIGHT = 48;
 

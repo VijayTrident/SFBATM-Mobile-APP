@@ -1,77 +1,65 @@
-# Welcome to your Expo app 👋
+# SFBATM Mobile
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The San Francisco Bay Area Tamil Manram mobile app, built with React Native 0.88.
+
+## Requirements
+
+- Node.js 22.11 or later
+- Android: Android Studio with the Android SDK, and JDK 17
+- iOS (macOS only): Xcode, Ruby and CocoaPods
 
 ## Get started
 
-1. Install dependencies
+```bash
+npm install
+npm start            # Metro dev server; keep it running
+npm run android      # in a second terminal
+```
 
-   ```bash
-   npm install
-   ```
+For iOS, on a Mac:
 
-2. Start the app
+```bash
+bundle install
+cd ios && bundle exec pod install && cd ..
+npm run ios
+```
 
-   ```bash
-   npx expo start
-   ```
+## Configuration
 
-In the output, you'll find options to open the app in a
+`.env` holds build-time settings:
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+```bash
+API_URL=https://www.sfbatmkalyanam.com
+# IS_ANNOUNCEMENT_TAB_VISIBLE=true
+```
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+After changing it, restart Metro with `npm start -- --reset-cache`.
+
+## Release builds
+
+Android release builds are signed with a private key that is not in git:
+
+- `android/app/sfbatm-release.keystore`
+- `android/keystore.properties`
+
+Keep backups of both somewhere safe. Without them you can't ship updates that install over the existing app.
+
+```bash
+npm run apk          # APK: android/app/build/outputs/apk/release/app-release.apk
+npm run aab          # App Bundle for Google Play: android/app/build/outputs/bundle/release/
+npm run apk:http     # APK that may call a plain-HTTP API (local testing only)
+```
 
 ## Project structure
 
 ```text
-src/
-  app/             Routes only (Expo Router)
-    (auth)/        Signed-out screens: login
-    (tabs)/        Signed-in screens: home (placeholder)
-  components/
-    auth/          Auth forms: login
-    home/          Home UI and its own pieces (placeholder)
-    brand/         Logo header and Kalyanam text
-    layout/        Screen layouts
-    ui/            Reusable controls: button, fields, checkbox, link
-  constants/       Theme. colors.json also feeds tailwind.config.js
-  hooks/           Shared hooks
-  services/        API client and requests
-  store/           Global state
-  types/           Shared types
-  utils/           Pure helpers
+index.js              App entry
+src/App.tsx           Providers and navigation container
+src/navigation/       Navigators, route types and deep links
+src/screens/          Screens, grouped by auth / member / admin
+src/components/       UI components
+src/services/         API clients (RTK Query)
+src/store/            Redux store
+assets/fonts/         Poppins, linked into the native projects
+android/, ios/        Native projects (committed; edit directly)
 ```
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
-```
-
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
-
-### Other setup steps
-
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.

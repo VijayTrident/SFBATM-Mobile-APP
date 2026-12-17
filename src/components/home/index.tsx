@@ -1,5 +1,5 @@
-import { LinearGradient } from "expo-linear-gradient";
-import { useRouter } from "expo-router";
+import LinearGradient from "react-native-linear-gradient";
+import { useNavigation } from "@react-navigation/native";
 import CircleCheckBig from "lucide-react-native/icons/circle-check-big";
 import Eye from "lucide-react-native/icons/eye";
 import Heart from "lucide-react-native/icons/heart";
@@ -23,6 +23,7 @@ import { selectCurrentUser } from "@/store/auth-slice";
 import { useAppSelector } from "@/store/hooks";
 import { STATUS_BADGE } from "@/components/interests/status-badge";
 import { getApiErrorMessage } from "@/utils/api-error";
+import type { MemberNavigation } from "@/navigation/types";
 import { NoRecords } from "../ui/no-records";
 import PageTitle from "../ui/page-title";
 
@@ -41,7 +42,7 @@ export function Home() {
   const user = useAppSelector(selectCurrentUser);
   const initials =
     `${user?.firstName?.[0] ?? ""}${user?.lastName?.[0] ?? ""}`.toUpperCase();
-  const router = useRouter();
+  const navigation = useNavigation<MemberNavigation>();
   const insets = useSafeAreaInsets();
   const {
     data: stats,
@@ -79,7 +80,7 @@ export function Home() {
       hint: "New",
       icon: Heart,
       tone: "warning",
-      onPress: () => router.push("/interests"),
+      onPress: () => navigation.navigate("Interests"),
     },
     {
       key: "matches",
@@ -88,7 +89,7 @@ export function Home() {
       hint: "Interests accepted",
       icon: Users,
       tone: "success",
-      onPress: () => router.push("/interests"),
+      onPress: () => navigation.navigate("Interests"),
     },
   ] as const;
 
@@ -230,8 +231,8 @@ export function Home() {
 
       <ProfileTips
         tips={profileTips}
-        onTipPress={() => router.push("/profile")}
-        onContinue={() => router.push("/profile")}
+        onTipPress={() => navigation.navigate("Profile")}
+        onContinue={() => navigation.navigate("Profile")}
       />
 
       {error ? <FormError message={getApiErrorMessage(error)} /> : null}

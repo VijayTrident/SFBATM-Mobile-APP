@@ -1,6 +1,6 @@
-import { useRouter } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 import { useRef, useState, type ComponentRef } from "react";
-import { Alert, Platform, Text, View, type TextInput } from "react-native";
+import { Alert, Text, View, type TextInput } from "react-native";
 
 import { TermsCheckbox } from "@/components/auth/terms-checkbox";
 import { Button } from "@/components/ui/button";
@@ -23,9 +23,10 @@ import {
   validateErrors,
   validatePassword,
 } from "@/utils/validation";
+import type { AuthNavigation } from "@/navigation/types";
 
 export function RegisterForm() {
-  const router = useRouter();
+  const navigation = useNavigation<AuthNavigation>();
 
   const [profileFor, setProfileFor] = useState("MYSELF");
   const [gender, setGender] = useState("");
@@ -51,7 +52,7 @@ export function RegisterForm() {
     : undefined;
 
   const onSignIn = () => {
-    router.push("/login");
+    navigation.popTo("Login");
   };
 
   // Errors appear after the first attempt, then update as the user types.
@@ -122,16 +123,11 @@ export function RegisterForm() {
 
     try {
       const result = await register(payload).unwrap();
-      const goToLogin = () => router.replace("/login");
+      const goToLogin = () => navigation.popTo("Login");
 
-      if (Platform.OS === "web") {
-        window.alert(result.message);
-        goToLogin();
-      } else {
-        Alert.alert("Account created", result.message, [
-          { text: "OK", onPress: goToLogin },
-        ]);
-      }
+      Alert.alert("Account created", result.message, [
+        { text: "OK", onPress: goToLogin },
+      ]);
     } catch {
       // Shown through `serverError`.
     }

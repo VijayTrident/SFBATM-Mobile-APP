@@ -1,11 +1,17 @@
-import { useRouter } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 import type { LucideIcon } from "lucide-react-native";
 import { type ReactElement, useState } from "react";
-import { ActivityIndicator, FlatList, RefreshControl, View } from "react-native";
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  View,
+} from "react-native";
 
 import { NoRecords } from "@/components/ui/no-records";
 import { colors } from "@/constants/theme";
 import { getApiErrorMessage } from "@/utils/api-error";
+import type { MemberNavigation } from "@/navigation/types";
 
 type InterestListProps<T> = {
   data: T[];
@@ -30,7 +36,7 @@ export function InterestList<T extends { id: string }>({
   emptyDescription,
   showBrowseButton = false,
 }: InterestListProps<T>) {
-  const router = useRouter();
+  const navigation = useNavigation<MemberNavigation>();
   const [refreshing, setRefreshing] = useState(false);
 
   const handleRefresh = async () => {
@@ -66,7 +72,9 @@ export function InterestList<T extends { id: string }>({
       description={emptyDescription}
       actionLabel={showBrowseButton ? "Browse profiles" : undefined}
       onAction={
-        showBrowseButton ? () => router.push("/search-profiles") : undefined
+        showBrowseButton
+          ? () => navigation.navigate("SearchProfiles")
+          : undefined
       }
     />
   );

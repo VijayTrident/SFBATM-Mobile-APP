@@ -1,7 +1,8 @@
-import { File as FsFile } from "expo-file-system";
-import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
-import { LinearGradient } from "expo-linear-gradient";
+import {
+  type Asset,
+  launchImageLibrary,
+} from "react-native-image-picker";
+import LinearGradient from "react-native-linear-gradient";
 import Camera from "lucide-react-native/icons/camera";
 import Eye from "lucide-react-native/icons/eye";
 import EyeOff from "lucide-react-native/icons/eye-off";
@@ -11,7 +12,7 @@ import Trash2 from "lucide-react-native/icons/trash-2";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  Platform,
+  Image,
   Pressable,
   Switch,
   Text,
@@ -39,16 +40,13 @@ type PhotosPanelProps = {
   profile: OwnProfile;
 };
 
-/**
- * One picked image as a FormData part.
- *
- * SDK 58's global fetch is expo/fetch, which can't send React Native's
- * `{ uri, name, type }` parts (the request fails as "Can't reach the server").
- * It sends Blobs, and expo-file-system's File is a Blob that carries the file's
- * name and MIME type. On web the picker already gives a real File.
- */
-function toUploadPart(asset: ImagePicker.ImagePickerAsset): Blob {
-  return asset.file ?? new FsFile(asset.uri);
+/** One picked image as a React Native FormData file part. */
+function toUploadPart(asset: Asset, index: number) {
+  return {
+    uri: asset.uri!,
+    name: asset.fileName ?? `photo-${index}.jpg`,
+    type: asset.type ?? "image/jpeg",
+  } as unknown as Blob;
 }
 
 export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
@@ -98,17 +96,23 @@ export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
 
   const addPhotos = async () => {
     resetErrors();
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsMultipleSelection: true,
+    const result = await launchImageLibrary({
+      mediaType: "photo",
       selectionLimit: MAX_PHOTOS - photos.length,
       quality: 0.8,
     });
-    if (result.canceled || !result.assets.length) return;
-    console.log("====================================");
-    console.log("result", result);
-    console.log("====================================");
-    const assets = result.assets.slice(0, MAX_PHOTOS - photos.length);
+    if (result.errorCode) {
+      setPickError(
+        result.errorCode === "permission"
+          ? "Allow photo access in Settings to add photos."
+          : "Couldn't open your photos. Please try again.",
+      );
+      return;
+    }
+    if (result.didCancel || !result.assets?.length) return;
+    const assets = result.assets
+      .filter((a) => a.uri)
+      .slice(0, MAX_PHOTOS - photos.length);
 
     if (assets.some((a) => a.fileSize && a.fileSize > MAX_BYTES)) {
       setPickError("Each photo must be 5MB or smaller.");
@@ -116,7 +120,7 @@ export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
     }
 
     const form = new FormData();
-    assets.forEach((asset) => form.append("photos", toUploadPart(asset)));
+    assets.forEach((asset, i) => form.append("photos", toUploadPart(asset, i)));
     try {
       await uploadPhotos(form).unwrap();
     } catch {
@@ -128,12 +132,6 @@ export function PhotosPanel({ profile }: Readonly<PhotosPanelProps>) {
     runOnPhoto(id, () => deletePhoto(id).unwrap());
 
   function confirmDelete(id: string) {
-    if (Platform.OS === "web") {
-      if (window.confirm("Delete this photo? This can't be undone.")) {
-        void removePhoto(id);
-      }
-      return;
-    }
     setPendingDeleteId(id);
   }
 
@@ -303,8 +301,7 @@ function PhotoTile({
           height: "100%",
           opacity: hiddenFromOthers ? 0.6 : 1,
         }}
-        contentFit="cover"
-        transition={150}
+        resizeMode="cover"
         accessibilityIgnoresInvertColors
       />
 

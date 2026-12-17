@@ -1,9 +1,12 @@
-import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
+import LinearGradient from "react-native-linear-gradient";
 import BadgeCheck from "lucide-react-native/icons/badge-check";
 import BriefcaseBusiness from "lucide-react-native/icons/briefcase-business";
 import { memo, type ReactNode } from "react";
-import { Text, View } from "react-native";
+import {
+  Image,
+  Text,
+  View,
+} from "react-native";
 
 import { formatHeight, getInitials } from "@/components/common/profile-card";
 import { colors, primaryGradient } from "@/constants/theme";
@@ -54,8 +57,7 @@ function InterestCardComponent({
             <Image
               source={{ uri: photoUri }}
               style={{ width: "100%", height: "100%" }}
-              contentFit="cover"
-              transition={200}
+              resizeMode="cover"
               accessible={false}
             />
           ) : (

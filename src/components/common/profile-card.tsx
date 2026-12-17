@@ -1,5 +1,4 @@
-import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
+import LinearGradient from "react-native-linear-gradient";
 import {
   BadgeCheck,
   BriefcaseBusiness,
@@ -7,7 +6,13 @@ import {
   MapPin,
 } from "lucide-react-native";
 import { memo } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
 
 import { colors, primaryGradient } from "@/constants/theme";
 import { fileUrl } from "@/services/api";
@@ -94,8 +99,7 @@ function ProfileCardComponent({
           <Image
             source={{ uri: photoUri }}
             style={{ width: "100%", height: "100%" }}
-            contentFit="cover"
-            transition={200}
+            resizeMode="cover"
             accessible={false}
           />
         ) : (

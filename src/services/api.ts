@@ -1,3 +1,4 @@
+import { API_URL as API_URL_BASE } from "@env";
 import {
   createApi,
   fetchBaseQuery,
@@ -14,12 +15,12 @@ import {
   updateStoredSession,
 } from "@/utils/session-storage";
 
-export const API_URL = `${process.env.EXPO_PUBLIC_API_URL ?? ""}/api`;
+export const API_URL = `${API_URL_BASE ?? ""}/api`;
 
 export const fileUrl = (path: string) =>
   /^https?:\/\//.test(path)
     ? path
-    : `${process.env.EXPO_PUBLIC_API_URL ?? ""}${path}`;
+    : `${API_URL_BASE ?? ""}${path}`;
 console.log("API_URL", API_URL);
 const rawBaseQuery = fetchBaseQuery({
   baseUrl: API_URL,
