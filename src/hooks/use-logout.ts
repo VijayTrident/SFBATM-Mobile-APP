@@ -1,5 +1,4 @@
 import { useCallback } from "react";
-import { Alert, Platform } from "react-native";
 
 import { api } from "@/services/api";
 import { useLogoutMutation } from "@/services/auth-api";
@@ -22,16 +21,5 @@ export function useLogout() {
     dispatch(api.util.resetApiState());
   }, [dispatch, logoutRequest]);
 
-  const confirmLogout = useCallback(() => {
-    if (Platform.OS === "web") {
-      if (window.confirm("Are you sure you want to log out?")) void logout();
-      return;
-    }
-    Alert.alert("Log out?", "Are you sure you want to log out?", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Log out", style: "destructive", onPress: () => void logout() },
-    ]);
-  }, [logout]);
-
-  return { logout, confirmLogout, isLoggingOut: isLoading };
+  return { logout, isLoggingOut: isLoading };
 }

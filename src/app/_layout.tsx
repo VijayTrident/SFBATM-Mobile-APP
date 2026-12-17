@@ -41,6 +41,10 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
+    SplashScreen.setOptions({
+      duration: 1000,
+      fade: true,
+    });
     if (ready) SplashScreen.hide();
   }, [ready]);
 

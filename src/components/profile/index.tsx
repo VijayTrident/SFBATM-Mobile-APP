@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { LogoutButton } from "@/components/account/logout-button";
 import { SectionPills } from "@/components/profile/section-pills";
 import { PROFILE_SECTIONS } from "@/components/profile/sections";
 import { Button } from "@/components/ui/button";
@@ -139,6 +140,11 @@ export function MyProfile() {
               ),
             )}
           </View>
+        </View>
+
+        {/* 3: account actions */}
+        <View className="px-4 pt-2">
+          <LogoutButton />
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
