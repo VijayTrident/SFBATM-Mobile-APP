@@ -1,6 +1,9 @@
-import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
-import { Text, View } from "react-native";
+import LinearGradient from "react-native-linear-gradient";
+import {
+  Image,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { KalyanamText } from "@/components/brand/kalyanam-text";
@@ -23,11 +26,11 @@ export function BrandHeader() {
         borderBottomRightRadius: 32,
       }}
     >
-      <View className="h-20 w-20 items-center justify-center rounded-full bg-surface">
+      <View className="h-24 w-24 items-center justify-center rounded-full bg-surface">
         <Image
           source={require("@/assets/images/logo.png")}
-          style={{ width: 60, height: 46 }}
-          contentFit="contain"
+          style={{ width: 78, height: 58 }}
+          resizeMode="contain"
           accessible={false}
         />
       </View>

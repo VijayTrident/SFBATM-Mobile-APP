@@ -1,7 +1,7 @@
-import { LinearGradient } from "expo-linear-gradient";
 import { Bell } from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import LinearGradient from "react-native-linear-gradient";
 
 import { NotificationsList } from "@/components/notifications/notifications-list";
 import { colors, tintGradient } from "@/constants/theme";
@@ -86,8 +86,8 @@ export default PageTitle;
 
 const styles = StyleSheet.create({
   bell: {
-    width: 50,
-    height: 50,
+    width: 45,
+    height: 45,
     borderRadius: 25,
     alignItems: "center",
     justifyContent: "center",

@@ -1,4 +1,3 @@
-import { useRouter } from "expo-router";
 import ShieldCheck from "lucide-react-native/icons/shield-check";
 import { useRef, useState, type ComponentRef } from "react";
 import { Text, View, type TextInput } from "react-native";
@@ -32,7 +31,6 @@ export function LoginForm({
   const [submitted, setSubmitted] = useState(false);
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
 
-  const router = useRouter();
   const dispatch = useAppDispatch();
   const [login, { isLoading, error, reset }] = useLoginMutation();
   // A 403 with `requiresVerification` lands here too: its message asks the user to verify their email.
@@ -52,7 +50,7 @@ export function LoginForm({
       const session = await login({ email: email.trim(), password }).unwrap();
       dispatch(setSession(session));
       if (rememberMe) await saveSession(session);
-      router.replace("/");
+      // The role is now set, so the root navigator shows the signed-in tabs.
     } catch {
       // Shown through `serverError`.
     }

@@ -9,10 +9,10 @@ module.exports = {
       colors,
       // React Native selects a weight by font family, so each weight has its own class.
       fontFamily: {
-        poppins: ['Poppins_400Regular'],
-        'poppins-medium': ['Poppins_500Medium'],
-        'poppins-semibold': ['Poppins_600SemiBold'],
-        'poppins-bold': ['Poppins_700Bold'],
+        poppins: ['Poppins-Regular'],
+        'poppins-medium': ['Poppins-Medium'],
+        'poppins-semibold': ['Poppins-SemiBold'],
+        'poppins-bold': ['Poppins-Bold'],
       },
     },
   },

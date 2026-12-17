@@ -14,7 +14,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors, premiumGradient } from "@/constants/theme";
-import { LinearGradient } from "expo-linear-gradient";
+import LinearGradient from "react-native-linear-gradient";
 import { SlidersHorizontal } from "lucide-react-native";
 import { useEffect, useMemo, useState } from "react";
 

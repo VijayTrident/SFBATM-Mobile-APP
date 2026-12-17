@@ -1,41 +1,49 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is a plain React Native (CLI) mobile app. It does not use Expo: don't add `expo` or `expo-*` packages, Expo config plugins or EAS. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
-## Expo has changed — do not trust your training data
+## Check the docs, not your memory
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+React Native and its libraries ship breaking changes often. Before writing code against an API:
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+1. Read the installed version in `package.json` (React Native is 0.88).
+2. Read that version's docs (https://reactnative.dev/docs/0.88/getting-started, or the library's README in `node_modules/<package>/README.md`).
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+npm install <package>       # add a library; check it supports React Native 0.88 and the New Architecture
+npm start                   # Metro dev server
+npm run android             # build and run a debug build on a device or emulator
+npm run ios                 # macOS only; run `cd ios && bundle exec pod install` first
+npm run lint                # ESLint
+npm run typecheck           # tsc --noEmit
+npm run apk                 # signed release APK → android/app/build/outputs/apk/release/
+npm run apk:http            # same, but allows plain-HTTP API URLs (local testing only)
+npm run aab                 # signed App Bundle for Google Play
 ```
 
 Run lint and typecheck before declaring any task done.
 
-## Navigation & Routing
+## Native projects
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+- `android/` and `ios/` are source code: edit them directly and commit them. Nothing regenerates them.
+- After adding a library with native code, rebuild the app (`npm run android`) and, on macOS, run `pod install`.
+- Fonts live in `assets/fonts/` and are linked with `npx react-native-asset`. Use the PostScript name as `fontFamily` (`Poppins-Regular`, `Poppins-Medium`, `Poppins-SemiBold`, `Poppins-Bold`).
+- The splash screen is react-native-bootsplash. Regenerate it with `npx react-native-bootsplash generate assets/images/sfbatm-splash-logo.png --platforms=android,ios --background=85001F --logo-width=130 --assets-output=assets/bootsplash`.
 
-## Building with EAS
+## Release signing
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+- Android release builds are signed with the private key in `android/app/sfbatm-release.keystore`. Gradle reads it through `android/keystore.properties`. Neither file is in git, and a release build fails if either is missing.
+- Never sign a release with `debug.keystore`: Play Protect flags those APKs as harmful.
 
-## Rules
+## Environment
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Values in `.env` are read with `import { API_URL } from "@env"` (react-native-dotenv) and are inlined at build time. Declare new keys in `src/types/env.d.ts`.
+- After changing `.env`, restart Metro with `npm start -- --reset-cache`.
+
+## Navigation
+
+- Navigation uses **React Navigation 7**. The app entry is `index.js` → `src/App.tsx`, which sets up `NavigationContainer`.
+- Navigators live in `src/navigation/`. `root-navigator.tsx` picks `AuthStack`, `MemberTabs` or `AdminTabs` from the signed-in role, so signing in or out switches screens automatically, with no manual redirect. Param lists and navigation prop types are in `types.ts`, and deep links (`sfbatmmobile://…`) are in `linking.ts`.
+- Screens live in `src/screens/{auth,member,admin}/`. To add one, add it to the param list in `types.ts`, register it in its navigator, and add its path to `linking.ts`.
+- Navigate with `useNavigation<AuthNavigation | MemberNavigation>()` from `@react-navigation/native`.
+- Docs: https://reactnavigation.org/docs/7.x/getting-started

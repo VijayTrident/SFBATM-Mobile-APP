@@ -1,9 +1,8 @@
-import { DateTimePicker } from "@expo/ui/community/datetime-picker";
+import DateTimePicker from "@react-native-community/datetimepicker";
 import Calendar from "lucide-react-native/icons/calendar";
 import { useState } from "react";
 import { Modal, Platform, Pressable, Text, View } from "react-native";
 
-import { TextField } from "@/components/ui/text-field";
 import { colors } from "@/constants/theme";
 
 type DateFieldProps = {
@@ -68,19 +67,6 @@ export function DateField({
   const [open, setOpen] = useState(false);
   const initial = fromIsoDate(value) ?? maximumDate ?? new Date();
   const [draft, setDraft] = useState(initial);
-
-  if (Platform.OS === "web") {
-    return (
-      <TextField
-        label={label}
-        placeholder="YYYY-MM-DD"
-        value={value}
-        onChangeText={onChange}
-        error={error}
-        containerClassName={containerClassName}
-      />
-    );
-  }
 
   const borderColor = error
     ? colors.danger

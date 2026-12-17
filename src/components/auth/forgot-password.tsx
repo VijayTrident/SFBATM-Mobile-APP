@@ -1,6 +1,6 @@
-import { useRouter } from "expo-router";
+import { useNavigation } from "@react-navigation/native";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
-import { Alert, Platform, Text, View, type TextInput } from "react-native";
+import { Alert, Text, View, type TextInput } from "react-native";
 
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/ui/form-error";
@@ -18,6 +18,7 @@ import {
   validateEmail,
   validatePassword,
 } from "@/utils/validation";
+import type { AuthNavigation } from "@/navigation/types";
 
 /** email → code sent → code checked → new password saved. */
 type Step = "email" | "code" | "password";
@@ -32,7 +33,7 @@ function validateCode(value: string): string | undefined {
 }
 
 export function ForgotPasswordForm() {
-  const router = useRouter();
+  const navigation = useNavigation<AuthNavigation>();
 
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
@@ -145,15 +146,10 @@ export function ForgotPasswordForm() {
   };
 
   const showDoneAndGoToLogin = (message: string) => {
-    const goToLogin = () => router.replace("/login");
-    if (Platform.OS === "web") {
-      window.alert(message);
-      goToLogin();
-    } else {
-      Alert.alert("Password updated", message, [
-        { text: "OK", onPress: goToLogin },
-      ]);
-    }
+    const goToLogin = () => navigation.popTo("Login");
+    Alert.alert("Password updated", message, [
+      { text: "OK", onPress: goToLogin },
+    ]);
   };
 
   const handleChange = (setter: (value: string) => void) => (value: string) => {
@@ -280,7 +276,7 @@ export function ForgotPasswordForm() {
       <View className="flex-row flex-wrap items-center justify-center gap-1">
         <TextLink
           label="Back to Sign in"
-          onPress={() => router.replace("/login")}
+          onPress={() => navigation.popTo("Login")}
         />
       </View>
     </View>
