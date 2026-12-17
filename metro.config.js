@@ -7,6 +7,17 @@ const { withNativeWind } = require("nativewind/metro");
  *
  * @type {import('@react-native/metro-config').MetroConfig}
  */
-const config = mergeConfig(getDefaultConfig(__dirname), {});
+const defaultConfig = getDefaultConfig(__dirname);
+const { sourceExts } = defaultConfig.resolver;
+
+const config = mergeConfig(defaultConfig, {
+  resolver: {
+    sourceExts: [
+      "ts",
+      "tsx",
+      ...sourceExts.filter((ext) => ext !== "ts" && ext !== "tsx"),
+    ],
+  },
+});
 
 module.exports = withNativeWind(config, { input: "./global.css" });

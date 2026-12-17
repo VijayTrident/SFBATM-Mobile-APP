@@ -10,6 +10,7 @@ import InterestsScreen from "@/screens/member/interests";
 import ProfileScreen from "@/screens/member/profile";
 import SearchProfilesScreen from "@/screens/member/search-profiles";
 
+import { AnimatedTabIcon } from "./animated-tab-icon";
 import { tabScreenOptions } from "./tab-options";
 import type { MemberTabParamList } from "./types";
 
@@ -25,8 +26,8 @@ export function MemberTabs() {
           name="Home"
           component={HomeScreen}
           options={{
-            tabBarIcon: ({ color, size }) => (
-              <House color={color} size={size} />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon Icon={House} color={color} focused={focused} />
             ),
           }}
         />
@@ -35,8 +36,8 @@ export function MemberTabs() {
           component={SearchProfilesScreen}
           options={{
             title: "Search Profiles",
-            tabBarIcon: ({ color, size }) => (
-              <Search color={color} size={size} />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon Icon={Search} color={color} focused={focused} />
             ),
           }}
         />
@@ -44,8 +45,8 @@ export function MemberTabs() {
           name="Interests"
           component={InterestsScreen}
           options={{
-            tabBarIcon: ({ color, size }) => (
-              <Heart color={color} size={size} />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon Icon={Heart} color={color} focused={focused} />
             ),
           }}
         />
@@ -53,8 +54,12 @@ export function MemberTabs() {
           name="Profile"
           component={ProfileScreen}
           options={{
-            tabBarIcon: ({ color, size }) => (
-              <CircleUser color={color} size={size} />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon
+                Icon={CircleUser}
+                color={color}
+                focused={focused}
+              />
             ),
           }}
         />

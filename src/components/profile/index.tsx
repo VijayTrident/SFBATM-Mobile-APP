@@ -143,7 +143,7 @@ export function MyProfile() {
         </View>
 
         {/* 3: account actions */}
-        <View className="px-4 pt-2">
+        <View className="px-10 pt-2">
           <LogoutButton />
         </View>
       </ScrollView>

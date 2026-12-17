@@ -1,7 +1,4 @@
-import {
-  type Asset,
-  launchImageLibrary,
-} from "react-native-image-picker";
+import { type Asset, launchImageLibrary } from "react-native-image-picker";
 import LinearGradient from "react-native-linear-gradient";
 import Camera from "lucide-react-native/icons/camera";
 import Eye from "lucide-react-native/icons/eye";
@@ -10,16 +7,10 @@ import Lock from "lucide-react-native/icons/lock";
 import Star from "lucide-react-native/icons/star";
 import Trash2 from "lucide-react-native/icons/trash-2";
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  Switch,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, Switch, Text, View } from "react-native";
 
 import { FormError } from "@/components/ui/form-error";
+import { TopAlignedImage } from "@/components/ui/top-aligned-image";
 import { colors, primaryGradient } from "@/constants/theme";
 import { fileUrl } from "@/services/api";
 import {
@@ -294,14 +285,9 @@ function PhotoTile({
         borderColor: colors.secondary.DEFAULT,
       }}
     >
-      <Image
-        source={{ uri: fileUrl(photo.url) }}
-        style={{
-          width: "100%",
-          height: "100%",
-          opacity: hiddenFromOthers ? 0.6 : 1,
-        }}
-        resizeMode="cover"
+      <TopAlignedImage
+        uri={fileUrl(photo.url)}
+        style={{ opacity: hiddenFromOthers ? 0.6 : 1 }}
         accessibilityIgnoresInvertColors
       />
 

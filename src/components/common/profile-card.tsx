@@ -1,4 +1,3 @@
-import LinearGradient from "react-native-linear-gradient";
 import {
   BadgeCheck,
   BriefcaseBusiness,
@@ -6,14 +5,10 @@ import {
   MapPin,
 } from "lucide-react-native";
 import { memo } from "react";
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  Text,
-  View,
-} from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import LinearGradient from "react-native-linear-gradient";
 
+import { TopAlignedImage } from "@/components/ui/top-aligned-image";
 import { colors, primaryGradient } from "@/constants/theme";
 import { fileUrl } from "@/services/api";
 import type { ProfileCard as ProfileCardData } from "@/types/dashboard";
@@ -96,12 +91,7 @@ function ProfileCardComponent({
         style={{ height: mediaHeight ?? (compact ? 150 : 240) }}
       >
         {photoUri ? (
-          <Image
-            source={{ uri: photoUri }}
-            style={{ width: "100%", height: "100%" }}
-            resizeMode="cover"
-            accessible={false}
-          />
+          <TopAlignedImage uri={photoUri} accessible={false} />
         ) : (
           <LinearGradient
             colors={primaryGradient}
@@ -161,7 +151,9 @@ function ProfileCardComponent({
         >
           <Heart
             size={compact ? 16 : 18}
-            color={profile.shortlisted ? colors.primary.DEFAULT : colors.ink.label}
+            color={
+              profile.shortlisted ? colors.primary.DEFAULT : colors.ink.label
+            }
             fill={profile.shortlisted ? colors.primary.DEFAULT : "transparent"}
           />
         </Pressable>
@@ -182,7 +174,8 @@ function ProfileCardComponent({
         </Text>
 
         {ageHeight ? (
-          <Text className={`font-poppins text-ink-muted ${
+          <Text
+            className={`font-poppins text-ink-muted ${
               compact ? "text-xs" : "text-sm"
             }`}
           >
@@ -192,7 +185,10 @@ function ProfileCardComponent({
 
         {work ? (
           <View className="flex-row items-center gap-2">
-            <BriefcaseBusiness size={compact ? 14 : 16} color={colors.ink.muted} />
+            <BriefcaseBusiness
+              size={compact ? 14 : 16}
+              color={colors.ink.muted}
+            />
             <Text
               className={`flex-1 font-poppins text-ink-muted ${
                 compact ? "text-xs" : "text-sm"
@@ -228,7 +224,9 @@ function ProfileCardComponent({
             }`}
             style={{ minHeight: buttonHeight }}
           >
-            <Text className={`font-poppins-semibold text-primary ${buttonText}`}>
+            <Text
+              className={`font-poppins-semibold text-primary ${buttonText}`}
+            >
               View Profile
             </Text>
           </Pressable>

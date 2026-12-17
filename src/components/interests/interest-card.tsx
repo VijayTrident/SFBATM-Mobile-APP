@@ -2,13 +2,10 @@ import LinearGradient from "react-native-linear-gradient";
 import BadgeCheck from "lucide-react-native/icons/badge-check";
 import BriefcaseBusiness from "lucide-react-native/icons/briefcase-business";
 import { memo, type ReactNode } from "react";
-import {
-  Image,
-  Text,
-  View,
-} from "react-native";
+import { Text, View } from "react-native";
 
 import { formatHeight, getInitials } from "@/components/common/profile-card";
+import { TopAlignedImage } from "@/components/ui/top-aligned-image";
 import { colors, primaryGradient } from "@/constants/theme";
 import { fileUrl } from "@/services/api";
 import type { ProfileCard } from "@/types/dashboard";
@@ -54,12 +51,7 @@ function InterestCardComponent({
           style={{ width: AVATAR_SIZE, height: AVATAR_SIZE }}
         >
           {photoUri ? (
-            <Image
-              source={{ uri: photoUri }}
-              style={{ width: "100%", height: "100%" }}
-              resizeMode="cover"
-              accessible={false}
-            />
+            <TopAlignedImage uri={photoUri} accessible={false} />
           ) : (
             <LinearGradient
               colors={primaryGradient}

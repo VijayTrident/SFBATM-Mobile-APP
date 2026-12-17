@@ -11,5 +11,9 @@ export const tabScreenOptions: BottomTabNavigationOptions = {
     borderTopColor: colors.line.DEFAULT,
   },
   tabBarLabelStyle: { fontFamily: "Poppins-Medium", fontSize: 11 },
+  tabBarItemStyle: { paddingTop: 4 },
   sceneStyle: { backgroundColor: colors.background },
+  // Screens slide slightly toward the tab you picked, with a cross-fade.
+  animation: "shift",
+  transitionSpec: { animation: "timing", config: { duration: 220 } },
 };

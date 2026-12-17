@@ -11,6 +11,7 @@ import AnnouncementsScreen from "@/screens/admin/announcements";
 import SponsorsScreen from "@/screens/admin/sponsors";
 import UsersScreen from "@/screens/admin/users";
 
+import { AnimatedTabIcon } from "./animated-tab-icon";
 import { tabScreenOptions } from "./tab-options";
 import type { AdminTabParamList } from "./types";
 
@@ -28,8 +29,8 @@ export function AdminTabs() {
           name="Users"
           component={UsersScreen}
           options={{
-            tabBarIcon: ({ color, size }) => (
-              <Users color={color} size={size} />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon Icon={Users} color={color} focused={focused} />
             ),
           }}
         />
@@ -37,7 +38,9 @@ export function AdminTabs() {
           name="Sponsors"
           component={SponsorsScreen}
           options={{
-            tabBarIcon: ({ color, size }) => <Star color={color} size={size} />,
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon Icon={Star} color={color} focused={focused} />
+            ),
           }}
         />
         {/* Left out entirely when hidden, so it can't be navigated to. */}
@@ -46,8 +49,12 @@ export function AdminTabs() {
             name="Announcements"
             component={AnnouncementsScreen}
             options={{
-              tabBarIcon: ({ color, size }) => (
-                <Megaphone color={color} size={size} />
+              tabBarIcon: ({ color, focused }) => (
+                <AnimatedTabIcon
+                  Icon={Megaphone}
+                  color={color}
+                  focused={focused}
+                />
               ),
             }}
           />
@@ -56,8 +63,12 @@ export function AdminTabs() {
           name="Account"
           component={AdminAccountScreen}
           options={{
-            tabBarIcon: ({ color, size }) => (
-              <CircleUser color={color} size={size} />
+            tabBarIcon: ({ color, focused }) => (
+              <AnimatedTabIcon
+                Icon={CircleUser}
+                color={color}
+                focused={focused}
+              />
             ),
           }}
         />
